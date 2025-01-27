@@ -15,6 +15,7 @@ class Dashboard extends Component
     public $name = '';
     public $email = '';
     public $password = '';
+    public $has_historical_event;
 
     public $userId;
 
@@ -75,6 +76,8 @@ class Dashboard extends Component
         $this->name = $user->name;
         $this->email = $user->email;
         $this->userId = $user->id;
+        $this->has_historical_event = (bool) $user->has_historical_event; // Cast to boolean
+        // dd($this->has_historical_event);
     }
 
     public function update()
@@ -84,6 +87,7 @@ class Dashboard extends Component
             'name' => 'required|string',
             'email' => 'required|email',
             'password' => 'nullable|string|min:8',
+            'has_historical_event' => 'nullable|boolean'
         ]);
 
         $user = User::find($this->userId);
@@ -91,7 +95,8 @@ class Dashboard extends Component
         $user->update([
             'name' => $this->name,
             'email' => $this->email,
-            'password' => Hash::make($this->password),
+            'password' => $this->password ? Hash::make($this->password) : $user->password,
+            'has_historical_event' => $this->has_historical_event ? 1 : 0, // Ensure it's saved as 1 or 0
         ]);
 
         // Flash success message

@@ -75,7 +75,7 @@
 
                         <!-- Edit User Modal -->
                         <div wire:ignore.self class="modal fade" id="editUser-{{$data->id}}" tabindex="-1"
-                            aria-labelledby="exampleModalLabel" aria-hidden="true"
+                            aria-labelledby="exampleModalLabel" aria-hidden="true" data-bs-backdrop="static"
                             style="background-color: rgb(44, 44, 44);">
                             <div class="modal-dialog">
                                 <form wire:submit.prevent="update">
@@ -111,6 +111,17 @@
                                                     @error('password') {{ $message }} @enderror
                                                 </div>
                                             </div>
+                                            <hr>
+                                            <label for="titleSwitch">
+                                                <h5>Accessibility</h5>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" role="switch"
+                                                        wire:model="has_historical_event" id="flexSwitchCheckChecked">
+                                                    <label class="form-check-label"
+                                                        for="flexSwitchCheckChecked">Historical Event</label>
+                                                </div>
+                                            </label>
+                                            <hr>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
@@ -138,7 +149,7 @@
 
         <!-- Create User Modal -->
         <div wire:ignore.self class="modal fade" id="createUser" tabindex="-1" aria-labelledby="exampleModalLabel"
-            aria-hidden="true">
+            aria-hidden="true" data-bs-backdrop="static">
             <div class="modal-dialog">
                 <form wire:submit.prevent="save">
                     <div class="modal-content">
