@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ManageAccessController;
@@ -60,6 +61,13 @@ Route::middleware(['user_with_expiration'])->group(function () {
         ->group(function () {
             Route::get('/', [SettingController::class, 'index'])->name(name: 'setting');
             Route::put('/change-password', [SettingController::class, 'changePassword'])->name('change_password');
+        });
+
+    // Activity Log
+    Route::prefix('activity-log')
+        ->name('activity_log.')
+        ->group(function () {
+            Route::get('/', [ActivityLogController::class, 'index'])->name(name: 'activity_log_list');
         });
 });
 

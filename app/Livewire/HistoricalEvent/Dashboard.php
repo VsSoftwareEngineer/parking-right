@@ -2,7 +2,10 @@
 
 namespace App\Livewire\HistoricalEvent;
 
+use App\Models\ActivityLog;
 use App\Models\HistoricalEvent;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Dashboard extends Component
@@ -13,11 +16,13 @@ class Dashboard extends Component
     public $title;
     public $description;
     public $staff_involved;
+    public $user;
 
     protected $listeners = ['deleteEvent']; // Ensure this is declared at the top
 
     public function mount()
     {
+        $this->user = User::find(Auth::user()->id);
         $this->datas = HistoricalEvent::all();
     }
 
@@ -46,6 +51,13 @@ class Dashboard extends Component
                 'staff_involved' => $validateData['staff_involved'],
             ]);
 
+            ActivityLog::create([
+                'user_id' => $this->user->id,
+                'type' => 'Monthly Pass',
+                'activity' => 'Create',
+                'description' => $this->user->name . ' created a historical event for ' . $validateData['title'],
+            ]);
+
             // Flash success message
             session()->flash('status', 'Event created successfully!');
 
@@ -67,6 +79,13 @@ class Dashboard extends Component
         $event = HistoricalEvent::find($eventId);
 
         $event->delete();
+
+        ActivityLog::create([
+            'user_id' => $this->user->id,
+            'type' => 'Monthly Pass',
+            'activity' => 'Delete',
+            'description' => $this->user->name . ' deleted a monthly pass',
+        ]);
 
         // Flash success message
         session()->flash('status', 'Event delete successfully!');
