@@ -46,9 +46,7 @@ Route::middleware(['user_with_expiration'])->group(function () {
                     Route::get('/list', function () {
                         return (new HistoricalEventController())->index();
                     })->name('event_list');
-                    Route::get('/create', function () {
-                        return (new HistoricalEventController())->create();
-                    })->name('create_event');
+                    Route::get('/edit/{id}', [HistoricalEventController::class, 'edit'])->name('edit_event');
                 });
 
 

@@ -64,8 +64,7 @@
                 </ul>
             </div>
             @endif
-            {{--
-            <livewire:historical-event.dashboard /> --}}
+            @livewire('historical-event.edit', ['data' => $historical_event])
             @include('layouts.footer')
         </div>
     </div>

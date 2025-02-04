@@ -53,7 +53,7 @@ class Dashboard extends Component
 
             ActivityLog::create([
                 'user_id' => $this->user->id,
-                'type' => 'Monthly Pass',
+                'type' => 'Historical Event',
                 'activity' => 'Create',
                 'description' => $this->user->name . ' created a historical event for ' . $validateData['title'],
             ]);
@@ -82,9 +82,9 @@ class Dashboard extends Component
 
         ActivityLog::create([
             'user_id' => $this->user->id,
-            'type' => 'Monthly Pass',
+            'type' => 'Historical Event',
             'activity' => 'Delete',
-            'description' => $this->user->name . ' deleted a monthly pass',
+            'description' => $this->user->name . ' deleted a historical event',
         ]);
 
         // Flash success message

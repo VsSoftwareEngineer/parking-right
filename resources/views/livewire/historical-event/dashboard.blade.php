@@ -44,8 +44,9 @@
                             <td>{{ $data->zone_area }}</td>
                             <td>
                                 <div class="d-flex mx-3 " style="gap: 10px;">
-                                    <a class="btn btn-primary" role="button"><i
-                                            class="fa-solid fa-pen-to-square"></i></a>
+                                    <a class="btn btn-primary"
+                                        href="{{ route('auth.historical_event.edit_event', $data['id']) }}"
+                                        role="button"><i class="fa-solid fa-pen-to-square"></i></a>
                                     <button class="btn btn-danger" role="button"
                                         onclick="return confirmDelete({{ $data->id }});">
                                         <i class="fa-solid fa-trash"></i> Remove
@@ -57,11 +58,6 @@
                                                     Livewire.dispatch('deleteEvent', {id});
                                                 }
                                             }
-
-                                            // function edit(id) {
-                                            //         // Trigger the Livewire delete action
-                                            //         Livewire.dispatch('editUser', {id});
-                                            // }
                                     </script>
                                 </div>
                             </td>

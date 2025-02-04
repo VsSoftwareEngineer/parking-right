@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HistoricalEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class HistoricalEventController extends Controller
 {
-    function index()
+    public function index()
     {
         if (Auth::user()->role == 'user') {
             return view('historical_event.dashboard_historical_event');
@@ -16,12 +17,12 @@ class HistoricalEventController extends Controller
         return redirect()->route('auth.login');
     }
 
-    function create()
+    public function edit($id)
     {
-        if (Auth::user()->role == 'user') {
-            return view('historical_event.create_historical_event');
-        }
+        $historical_event = HistoricalEvent::find($id);
 
-        return redirect()->route('auth.login');
+        // dd($historical_event);
+
+        return view('historical_event.edit_historical_event', compact(['historical_event']));
     }
 }
