@@ -55,8 +55,8 @@ class Edit extends Component
             ActivityLog::create([
                 'user_id' => $this->user->id,
                 'type' => 'Historical Event',
-                'activity' => 'Create',
-                'description' => $this->user->name . ' created a historical event for ' . $validateData['title'],
+                'activity' => 'Edit',
+                'description' => $this->user->name . ' updated a historical event for ' . $validateData['title'],
             ]);
 
             // Flash success message
