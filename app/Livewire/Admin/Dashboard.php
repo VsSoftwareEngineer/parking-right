@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\ActivityLog;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -16,6 +18,7 @@ class Dashboard extends Component
     public $email = '';
     public $password = '';
     public $has_historical_event;
+    public $user;
 
     public $userId;
 
@@ -25,6 +28,7 @@ class Dashboard extends Component
     {
         // Exclude users with the 'admin' role
         $this->datas = User::where('role', '!=', 'admin')->get();
+        $this->user = User::find(Auth::user()->id);
     }
 
     public function deleteUser($id)
@@ -59,6 +63,13 @@ class Dashboard extends Component
                 'password' => Hash::make($validateData['password']),
             ]);
 
+            ActivityLog::create([
+                'user_id' => $this->user->id,
+                'type' => 'User',
+                'activity' => 'Create',
+                'description' => $this->user->name . ' created a ' . $validateData['name'] . ' as User',
+            ]);
+
             // Flash success message
             session()->flash('status', 'User created successfully!');
 
@@ -83,7 +94,7 @@ class Dashboard extends Component
     public function update()
     {
         // Logic to update the user data
-        $this->validate([
+        $validateData = $this->validate([
             'name' => 'required|string',
             'email' => 'required|email',
             'password' => 'nullable|string|min:8',
@@ -99,6 +110,13 @@ class Dashboard extends Component
             'has_historical_event' => $this->has_historical_event ? 1 : 0, // Ensure it's saved as 1 or 0
         ]);
 
+        ActivityLog::create([
+            'user_id' => $this->user->id,
+            'type' => 'User',
+            'activity' => 'Edit',
+            'description' => $this->user->name . ' updated data of ' . $validateData['name'],
+        ]);
+
         // Flash success message
         session()->flash('status', 'User update successfully!');
 
@@ -110,6 +128,13 @@ class Dashboard extends Component
         $user = User::find($userId);
 
         $user->delete();
+
+        ActivityLog::create([
+            'user_id' => $this->user->id,
+            'type' => 'User',
+            'activity' => 'Delete',
+            'description' => $this->user->name . ' deleted data of User',
+        ]);
 
         // Flash success message
         session()->flash('status', 'User delete successfully!');
@@ -140,6 +165,13 @@ class Dashboard extends Component
         Mail::send('admin.auth.password-reset', ['password' => $randomPassword, 'email' => $userEmail], function ($message) use ($userEmail) {
             $message->to($userEmail)->subject('Your New Password');
         });
+
+        ActivityLog::create([
+            'user_id' => $this->user->id,
+            'type' => 'User',
+            'activity' => 'Reset Password',
+            'description' => $this->user->name . ' reset password of ' . $user->name,
+        ]);
 
         // Flash success message
         session()->flash('status', 'Password successfully sent to user email!');
