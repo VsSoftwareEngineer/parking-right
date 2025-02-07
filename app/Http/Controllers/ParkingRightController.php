@@ -12,7 +12,16 @@ class ParkingRightController extends Controller
     function index()
     {
         if (Auth::user()->role == 'user') {
-            return view('parking_right');
+            return view('parking_right.current_parking_right');
+        }
+
+        return redirect()->route('auth.login');
+    }
+
+    function archived()
+    {
+        if (Auth::user()->role == 'user') {
+            return view('parking_right.archived_parking_right');
         }
 
         return redirect()->route('auth.login');

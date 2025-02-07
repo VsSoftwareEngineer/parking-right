@@ -15,11 +15,22 @@
                     <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
                     Dashboard
                 </a>
-                <a class="nav-link {{ request()->routeIs('auth.parking_right') ? 'active' : '' }}"
-                    href="{{ route('auth.parking_right') }}">
-                    <div class="sb-nav-link-icon"><i class="fa-solid fa-square-parking"></i></div>
+                <a class="nav-link collapsed {{ (request()->routeIs('auth.current_parking_right') ? 'active' : request()->routeIs('auth.archived_parking_right')) ? 'active' : '' }}"
+                    href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false"
+                    aria-controls="collapseLayouts">
+                    <div class="sb-nav-link-icon"><i class="fas fa-wrench"></i></div>
                     Parking Right
+                    <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                 </a>
+                <div class="collapse {{ (request()->routeIs('auth.current_parking_right') ? 'show' : request()->routeIs('auth.archived_parking_right')) ? 'show' : '' }}"
+                    id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                    <nav class="sb-sidenav-menu-nested nav">
+                        <a class="nav-link {{ request()->routeIs('auth.current_parking_right') ? 'active' : '' }}"
+                            href="{{ route('auth.current_parking_right') }}">Current</a>
+                        <a class="nav-link {{ request()->routeIs('auth.archived_parking_right') ? 'active' : '' }}"
+                            href="{{ route('auth.archived_parking_right') }}">Archived</a>
+                    </nav>
+                </div>
                 @if (Auth::user()->has_historical_event == 1)
                 <a href="{{ route('auth.historical_event.event_list') }}"
                     class="nav-link {{ request()->routeIs('auth.historical_event.event_list') ? 'active' : '' }}">

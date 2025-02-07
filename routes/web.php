@@ -34,9 +34,12 @@ Route::middleware(['user_with_expiration'])->group(function () {
             })->name('dashboard');
 
             // Parking Rights
-            Route::get('/parking-rights', function () {
+            Route::get('/current-parking-rights', function () {
                 return (new ParkingRightController())->index();
-            })->name('parking_right');
+            })->name('current_parking_right');
+            Route::get('/archived-parking-rights', function () {
+                return (new ParkingRightController())->archived();
+            })->name('archived_parking_right');
 
 
             // Historical Events
