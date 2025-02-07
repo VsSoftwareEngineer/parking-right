@@ -73,7 +73,7 @@
     <script src="{{asset('js/datatables.min.js')}}"></script>
     <script src="{{asset('js/pdfmake.min.js')}}"></script>
     <script src="{{asset('js/vfs_fonts.js')}}"></script>
-    <script src="{{asset('js/custom.js')}}"></script>
+    <script src="{{asset('js/custom_minimalis.js')}}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous">
     </script>
     <script src="{{ asset('js/scripts.js') }}"></script>
