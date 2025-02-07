@@ -5,6 +5,8 @@ namespace App\Livewire\ParkingRight;
 use App\Models\ParkingRight;
 use Carbon\Carbon;
 use DateTime;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -22,12 +24,171 @@ class Current extends Component
     public $parkingCount = 0;
     public $appCount = 0;
 
+    // // Query
+    // public $title_column;
+    // public $operation;
+    // public $search_input;
+    // protected $listeners = ['query']; // Ensure this is declared at the top
+
     public function mount()
     {
         $this->appCount = count(ParkingRight::where('terminal', 'CCP App')->get());
         $this->parkingCount = count(ParkingRight::all());
         $this->migrateData();
     }
+
+    // public $searchFilters = [
+    //     ['column' => '', 'operation' => '', 'value' => '']
+    // ];
+
+    // public function addSearch()
+    // {
+    //     $this->searchFilters[] = ['column' => '', 'operation' => '=', 'value' => ''];
+    // }
+
+    // public function removeSearch($index)
+    // {
+    //     if (count($this->searchFilters) > 1) {
+    //         unset($this->searchFilters[$index]);
+    //         $this->searchFilters = array_values($this->searchFilters); // Re-index array
+    //     }
+    // }
+
+    // public function executeSearch()
+    // {
+    //     $query = ParkingRight::query();
+
+    //     // Map frontend filter names to actual database column names
+    //     $columnMapping = [
+    //         'Start Date' => 'start_date',
+    //         'End Date' => 'end_date',
+    //         'Creation Date' => 'creation_date',
+    //         'Server Call Date' => 'created_at',
+    //     ];
+
+    //     foreach ($this->searchFilters as $filter) {
+    //         if (empty($filter['column']) || empty($filter['operation'])) {
+    //             continue;
+    //         }
+
+    //         // Get the actual column name from the mapping
+    //         $column = $columnMapping[$filter['column']] ?? $filter['column'];
+    //         $operation = $filter['operation'];
+    //         $value = $filter['value'] ?? null;
+
+    //         // Handle date filtering (dates stored as STRING in database)
+    //         if (array_key_exists($filter['column'], $columnMapping)) {
+    //             if ($operation === 'today') {
+    //                 $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') = ?", [Carbon::today()->format('Y-m-d')]);
+    //             } elseif ($operation === 'this_week') {
+    //                 $query->whereBetween(
+    //                     DB::raw("STR_TO_DATE($column, '%d-%m-%Y')"),
+    //                     [Carbon::now()->startOfWeek()->format('Y-m-d'), Carbon::now()->endOfWeek()->format('Y-m-d')]
+    //                 );
+    //             } elseif ($operation === 'this_month') {
+    //                 $query->whereBetween(
+    //                     DB::raw("STR_TO_DATE($column, '%d-%m-%Y')"),
+    //                     [Carbon::now()->startOfMonth()->format('Y-m-d'), Carbon::now()->endOfMonth()->format('Y-m-d')]
+    //                 );
+    //             } else {
+    //                 if (!empty($value)) {
+    //                     $convertedValue = Carbon::createFromFormat('d-m-Y', $value)->format('Y-m-d');
+    //                 }
+
+    //                 switch ($operation) {
+    //                     case '=':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') = ?", [$convertedValue]);
+    //                         break;
+    //                     case '!=':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') != ?", [$convertedValue]);
+    //                         break;
+    //                     case '>':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') > ?", [$convertedValue]);
+    //                         break;
+    //                     case '<':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') < ?", [$convertedValue]);
+    //                         break;
+    //                     case '>=':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') >= ?", [$convertedValue]);
+    //                         break;
+    //                     case '<=':
+    //                         $query->whereRaw("STR_TO_DATE($column, '%d-%m-%Y') <= ?", [$convertedValue]);
+    //                         break;
+    //                 }
+    //             }
+    //         } else {
+    //             // Apply normal filters for non-date columns
+    //             if ($operation === '= null') {
+    //                 $query->whereNull($column);
+    //             } elseif ($operation === '!= null') {
+    //                 $query->whereNotNull($column);
+    //             } elseif ($operation === 'like' || $operation === 'not like') {
+    //                 $query->where($column, $operation, "%$value%");
+    //             } else {
+    //                 $query->where($column, $operation, $value);
+    //             }
+    //         }
+    //     }
+
+    //     // Store results in Livewire component
+    //     $this->datas = $query->get();
+    // }
+
+    // public function query()
+    // {
+    //     $this->executeSearch();
+    // }
+
+    // public function updateOperations($index)
+    // {
+    //     if (!isset($this->searchFilters[$index]['column'])) {
+    //         return;
+    //     }
+
+    //     $column = $this->searchFilters[$index]['column'];
+
+    //     // Define available operations with labels
+    //     $operations = match ($column) {
+    //         'Plate' => [
+    //             ['value' => '=', 'label' => 'IS'],
+    //             ['value' => '!=', 'label' => 'IS NOT'],
+    //             ['value' => 'like', 'label' => 'CONTAINS'],
+    //             ['value' => 'not like', 'label' => 'DOES NOT CONTAIN'],
+    //             ['value' => '= null', 'label' => 'IS NULL'],
+    //             ['value' => '!= null', 'label' => 'IS NOT NULL'],
+    //         ],
+    //         'Start Date', 'End Date', 'Creation Date', 'Server Call Date' => [
+    //             ['value' => '=', 'label' => 'IS'],
+    //             ['value' => '!=', 'label' => 'IS NOT'],
+    //             ['value' => '<=', 'label' => '<='],
+    //             ['value' => '>=', 'label' => '>='],
+    //             ['value' => '>', 'label' => 'GREATER THAN'],
+    //             ['value' => '<', 'label' => 'LESS THAN'],
+    //             ['value' => 'today', 'label' => 'TODAY'],
+    //             ['value' => 'this_week', 'label' => 'THIS WEEK'],
+    //             ['value' => 'this_month', 'label' => 'THIS MONTH'],
+    //         ],
+    //         'Paid' => [
+    //             ['value' => '=', 'label' => 'EQUAL TO'],
+    //             ['value' => '!=', 'label' => 'NOT EQUAL TO'],
+    //             ['value' => '>', 'label' => 'GREATER THAN'],
+    //             ['value' => '<', 'label' => 'LESS THAN'],
+    //         ],
+    //         default => [
+    //             ['value' => '=', 'label' => 'IS'],
+    //             ['value' => '!=', 'label' => 'IS NOT'],
+    //             ['value' => 'like', 'label' => 'CONTAINS'],
+    //             ['value' => 'not like', 'label' => 'DOES NOT CONTAIN'],
+    //         ]
+    //     };
+
+    //     // Assign available operations to the selected column
+    //     $this->searchFilters[$index]['available_operations'] = $operations;
+
+    //     // Reset the selected operation to avoid keeping the old value
+    //     $this->searchFilters[$index]['operation'] = '';
+    // }
+
 
     public function getApiData($endpoint)
     {
@@ -123,7 +284,7 @@ class Current extends Component
         }
 
         // Step 4: Refresh the dataset with distinct records from the database
-        $this->datas = ParkingRight::distinct()->whereDate('created_at', Carbon::today())->get();
+        $this->datas = ParkingRight::distinct()->whereDate('created_at', Carbon::today())->orderBy('created_at', 'desc')->get();
 
         // Step 5: Calculate parkingCount based on today's date and time
         $currentDateTime = now();

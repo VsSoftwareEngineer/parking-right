@@ -18,7 +18,9 @@ class Archived extends Component
     public $transactions = [];
     public $datas;
 
-    public $parkingCountToday = 0;
+    public $parkingCountThisWeek = 0;
+    public $parkingCountThisMonth = 0;
+    public $parkingCountThisYear = 0;
     public $parkingCount = 0;
     public $appCount = 0;
 
@@ -117,22 +119,25 @@ class Archived extends Component
             ParkingRight::insert($newDataWithTimestamps);
 
             // Count newly inserted records
-            $this->parkingCountToday = count($newDataWithTimestamps);
+            $this->parkingCountThisWeek = count($newDataWithTimestamps);
+            $this->parkingCountThisMonth = count($newDataWithTimestamps);
+            $this->parkingCountThisYear = count($newDataWithTimestamps);
         } else {
-            $this->parkingCountToday = 0;
+            $this->parkingCountThisWeek = 0;
+            $this->parkingCountThisMonth = 0;
+            $this->parkingCountThisYear = 0;
         }
 
         // Step 4: Refresh the dataset with distinct records from the database
-        $this->datas = ParkingRight::distinct()->whereDate('created_at', '<', Carbon::today())->get();
+        $this->datas = ParkingRight::distinct()
+            ->whereDate('created_at', '<', Carbon::today())
+            ->orderBy('created_at', 'asc')
+            ->get(); // Reverse the collection
 
         // Step 5: Calculate parkingCount based on today's date and time
-        $currentDateTime = now();
-        $this->parkingCountToday = $this->datas->filter(function ($data) use ($currentDateTime) {
-            $startDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->start_date . ' ' . $data->start_time);
-            $endDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->end_date . ' ' . $data->end_time);
-
-            return $startDateTime <= $currentDateTime && $endDateTime >= $currentDateTime;
-        })->count();
+        $this->parkingCountThisWeek = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])->count();
+        $this->parkingCountThisMonth = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])->count();
+        $this->parkingCountThisYear = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()])->count();
     }
 
     public function render()

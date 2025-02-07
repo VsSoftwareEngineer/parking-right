@@ -42,35 +42,70 @@
             </div>
         </div> --}}
     </div>
-    {{-- <div class="row">
-        <div class="col-xl-6">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-area me-1"></i>
-                    Area Chart Example
-                </div>
-                <div class="card-body"><canvas id="myAreaChart" width="100%" height="40"></canvas></div>
+    {{-- <div class="row g-2 text-center" style="padding-left: 10%">
+        <div class="col-8 col-md-8">
+            @foreach ($searchFilters as $index => $searchFilter)
+            <div class="input-group mb-3">
+                <select class="form-select" wire:model="searchFilters.{{ $index }}.column"
+                    wire:change="updateOperations({{ $index }})">
+                    <option value="">Filter Column...</option>
+                    <option value="Plate">Plate</option>
+                    <option value="Start Date">Start Date</option>
+                    <option value="Start Time">Start Time</option>
+                    <option value="End Date">End Date</option>
+                    <option value="End Time">End Time</option>
+                    <option value="Paid">Paid (RM)</option>
+                    <option value="Creation Date">Creation Date</option>
+                    <option value="Creation Time">Creation Time</option>
+                    <option value="Zone">Zone</option>
+                    <option value="Terminal">Terminal</option>
+                    <option value="Transaction Number">Transaction Number</option>
+                    <option value="Server Call Date">Server Call Date</option>
+                    <option value="Server Call Time">Server Call Time</option>
+                </select>
+
+                <select class="form-select" wire:model="searchFilters.{{ $index }}.operation">
+                    <option value="">Choose...</option>
+                    @if (!empty($searchFilters[$index]['available_operations']))
+                    @foreach ($searchFilters[$index]['available_operations'] as $operation)
+                    <option value="{{ $operation['value'] }}">{{ $operation['label'] }}</option>
+                    @endforeach
+                    @endif
+                </select>
+
+                <input type="text" class="form-control" placeholder="Search..."
+                    wire:model="searchFilters.{{ $index }}.value">
+
+                @if (count($searchFilters) > 1)
+                <button type="button" class="btn btn-danger px-2" wire:click="removeSearch({{ $index }})">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                @endif
             </div>
+            @endforeach
         </div>
-        <div class="col-xl-6">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar me-1"></i>
-                    Bar Chart Example
-                </div>
-                <div class="card-body"><canvas id="myBarChart" width="100%" height="40"></canvas></div>
+        <div class="col-sm-6 col-md-4">
+            <div class="input-group">
+                <button type="button" class="btn btn-warning px-2 py-2" wire:click="addSearch">
+                    <i class="fa-solid fa-plus"></i> Add Filter
+                </button>
+
+                <button class="btn btn-primary px-2" type="button" wire:click="executeSearch">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
             </div>
         </div>
     </div> --}}
+
     <!-- =======  Data-Table  = Start  ========================== -->
     {{-- <div class="container"> --}}
         <div class="row pb-4">
             <div class="col-12">
-                <div class="data_table table-responsive">
-                    <table id="example" class="table table-striped table-bordered">
+                <div class="data_table table-responsive" style="overflow-x: auto; white-space: nowrap;">
+                    <table id="example" class="table table-striped table-bordered display nowrap">
                         <thead class="table-dark">
                             <tr>
-                                <th>Plate</th>
+                                <th>Plate&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</th>
                                 <th>Start Date</th>
                                 <th>Start Time</th>
                                 <th>End Date</th>
@@ -79,7 +114,7 @@
                                 <th>Creation Date</th>
                                 <th>Creation Time</th>
                                 <th>Zone</th>
-                                <th>Terminal</th>
+                                <th>Terminal&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</th>
                                 <th>Transaction No</th>
                                 <th>Server Call Date</th>
                                 <th>Server Call Time</th>
@@ -89,7 +124,7 @@
                             @if (count($datas) > 0)
                             @foreach ($datas as $data)
                             <tr>
-                                <td>{{ $data->plate_number }}</td>
+                                <td>{{ $data->plate_number }}&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</td>
                                 <td>{{ $data->start_date }}</td>
                                 <td>{{ $data->start_time }}</td>
                                 <td>{{ $data->end_date }}</td>
@@ -98,7 +133,7 @@
                                 <td>{{ $data->creation_date }}</td>
                                 <td>{{ $data->creation_time }}</td>
                                 <td>{{ $data->zone }}</td>
-                                <td>{{ $data->terminal }}</td>
+                                <td>{{ $data->terminal }}&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</td>
                                 <td>{{ $data->transaction_no }}</td>
                                 <td>{{ $data->getServerDateAttribute() }}</td>
                                 <td>{{ $data->getServerTimeAttribute() }}</td>
@@ -109,7 +144,6 @@
                                 <td colspan="13" style="text-align: center;">Data Not Found</td>
                             </tr>
                             @endif
-
                         </tbody>
                     </table>
                 </div>
