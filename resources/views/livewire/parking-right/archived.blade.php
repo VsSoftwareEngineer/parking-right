@@ -77,6 +77,7 @@
                 <div class="data_table table-responsive" style="overflow-x: auto; white-space: nowrap;">
                     <table id="example" class="table table-striped table-bordered display nowrap">
                         <thead class="table-dark">
+                            @if (count($datas) > 0)
                             <tr>
                                 <th>Plate&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</th>
                                 <th>Start Date</th>
@@ -92,6 +93,7 @@
                                 <th>Server Call Date</th>
                                 <th>Server Call Time</th>
                             </tr>
+                            @endif
                         </thead>
                         <tbody>
                             @if (count($datas) > 0)
