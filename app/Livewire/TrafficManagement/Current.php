@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Livewire\ParkingRight;
+namespace App\Livewire\TrafficManagement;
 
-use App\Models\ParkingRight;
+use App\Models\TrafficManagement;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Support\Facades\Date;
@@ -32,8 +32,8 @@ class Current extends Component
 
     public function mount()
     {
-        $this->appCount = count(ParkingRight::where('terminal', 'CCP App')->get());
-        $this->parkingCount = count(ParkingRight::all());
+        $this->appCount = count(TrafficManagement::where('terminal', 'CCP App')->get());
+        $this->parkingCount = count(TrafficManagement::all());
         $this->migrateData();
     }
 
@@ -56,7 +56,7 @@ class Current extends Component
 
     // public function executeSearch()
     // {
-    //     $query = ParkingRight::query();
+    //     $query = TrafficManagement::query();
 
     //     // Map frontend filter names to actual database column names
     //     $columnMapping = [
@@ -258,7 +258,7 @@ class Current extends Component
     private function transferDataToDatabase()
     {
         // Step 1: Fetch all unique parking IDs from the database
-        $existingParkingIds = ParkingRight::pluck('parking_id')->toArray();
+        $existingParkingIds = TrafficManagement::pluck('parking_id')->toArray();
 
         // Step 2: Filter out records that already exist in the database
         $newData = array_filter($this->datasApp, function ($data) use ($existingParkingIds) {
@@ -275,7 +275,7 @@ class Current extends Component
             }, $newData);
 
             // Insert the filtered data into the database
-            ParkingRight::insert($newDataWithTimestamps);
+            TrafficManagement::insert($newDataWithTimestamps);
 
             // Count newly inserted records
             $this->parkingCountToday = count($newDataWithTimestamps);
@@ -284,7 +284,10 @@ class Current extends Component
         }
 
         // Step 4: Refresh the dataset with distinct records from the database
-        $this->datas = ParkingRight::distinct()->whereDate('created_at', Carbon::today())->orderBy('created_at', 'desc')->get();
+        $this->datas = TrafficManagement::distinct()
+            ->whereDate(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), Carbon::today())
+            ->orderBy(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), 'desc')
+            ->get();
 
         // Step 5: Calculate parkingCount based on today's date and time
         $currentDateTime = now();
@@ -298,6 +301,6 @@ class Current extends Component
 
     public function render()
     {
-        return view('livewire.parking-right.current');
+        return view('livewire.traffic-management.current');
     }
 }

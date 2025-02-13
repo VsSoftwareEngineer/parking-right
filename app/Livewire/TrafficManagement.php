@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\ParkingRight as ModelsParkingRight;
+use App\Models\TrafficManagement as ModelsParkingRight;
 use Carbon\Carbon;
 use DateTime;
 use Livewire\Component;
@@ -10,7 +10,7 @@ use Livewire\WithPagination;
 
 include_once app_path('constants.php');
 
-class ParkingRight extends Component
+class TrafficManagement extends Component
 {
     use WithPagination;
 
@@ -139,6 +139,6 @@ class ParkingRight extends Component
 
     public function render()
     {
-        return view('livewire.parking-right');
+        return view('livewire.traffic-management');
     }
 }

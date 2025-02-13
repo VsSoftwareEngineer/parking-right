@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('parking_rights', function (Blueprint $table) {
+        Schema::create('traffic_management', function (Blueprint $table) {
             $table->id();
             $table->string('parking_id');
             $table->string('plate_number');
@@ -34,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('parking_rights');
+        Schema::dropIfExists('traffic_management');
     }
 };

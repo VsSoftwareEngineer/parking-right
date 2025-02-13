@@ -64,7 +64,7 @@
                 </ul>
             </div>
             @endif
-            <livewire:parking-right.current />
+            <livewire:traffic-management.archived />
             @include('layouts.footer')
         </div>
     </div>

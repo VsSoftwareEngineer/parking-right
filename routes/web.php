@@ -6,7 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ManageAccessController;
 use App\Http\Controllers\DashboardController as UserDashboardController;
 use App\Http\Controllers\HistoricalEventController;
-use App\Http\Controllers\ParkingRightController;
+use App\Http\Controllers\TrafficManagementController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,13 +33,13 @@ Route::middleware(['user_with_expiration'])->group(function () {
                 return (new UserDashboardController())->index();
             })->name('dashboard');
 
-            // Traffic Managements
-            Route::get('/current-parking-rights', function () {
-                return (new ParkingRightController())->index();
-            })->name('current_parking_right');
-            Route::get('/archived-parking-rights', function () {
-                return (new ParkingRightController())->archived();
-            })->name('archived_parking_right');
+            // Parking Rights
+            Route::get('/current-traffic-management', function () {
+                return (new TrafficManagementController())->index();
+            })->name('current_traffic_management');
+            Route::get('/archived-traffic-management', function () {
+                return (new TrafficManagementController())->archived();
+            })->name('archived_traffic_management');
 
 
             // Historical Events

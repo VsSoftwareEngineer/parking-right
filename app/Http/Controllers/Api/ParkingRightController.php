@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\ParkingRight;
+use App\Models\TrafficManagement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-class ParkingRightController extends Controller
+class TrafficManagementController extends Controller
 {
     private const TOKEN_EXPIRATION = 43200; // Token validity in minutes (30 days = 30 * 24 * 60)
 
@@ -34,25 +34,25 @@ class ParkingRightController extends Controller
             ], 401);
         }
 
-        // Fetch the list of Traffic Managements
-        $list = ParkingRight::all();
+        // Fetch the list of parking rights
+        $list = TrafficManagement::all();
 
         // Transform the collection into an array
-        $data = $list->map(function ($parkingRight) {
+        $data = $list->map(function ($trafficManagement) {
             return [
-                'id' => $parkingRight->id,
-                'parking_id' => $parkingRight->parking_id,
-                'plate_number' => $parkingRight->plate_number,
-                'start_date' => $parkingRight->start_date,
-                'start_time' => $parkingRight->start_time,
-                'end_date' => $parkingRight->end_date,
-                'end_time' => $parkingRight->end_time,
-                'paid_amount' => $parkingRight->paid_amount,
-                'creation_date' => $parkingRight->creation_date,
-                'creation_time' => $parkingRight->creation_time,
-                'zone' => $parkingRight->zone,
-                'terminal' => $parkingRight->terminal,
-                'transaction_no' => $parkingRight->transaction_no,
+                'id' => $trafficManagement->id,
+                'parking_id' => $trafficManagement->parking_id,
+                'plate_number' => $trafficManagement->plate_number,
+                'start_date' => $trafficManagement->start_date,
+                'start_time' => $trafficManagement->start_time,
+                'end_date' => $trafficManagement->end_date,
+                'end_time' => $trafficManagement->end_time,
+                'paid_amount' => $trafficManagement->paid_amount,
+                'creation_date' => $trafficManagement->creation_date,
+                'creation_time' => $trafficManagement->creation_time,
+                'zone' => $trafficManagement->zone,
+                'terminal' => $trafficManagement->terminal,
+                'transaction_no' => $trafficManagement->transaction_no,
             ];
         });
 
@@ -112,7 +112,7 @@ class ParkingRightController extends Controller
             $zone = 'Unknown';
         }
 
-        $parking = ParkingRight::create([
+        $parking = TrafficManagement::create([
             'parking_id' => $parkingId,
             'plate_number' => $validate['plate_number'],
             'start_date' => $validate['start_date'],

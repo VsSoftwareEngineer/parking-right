@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ParkingRight;
+use App\Models\TrafficManagement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
-class ParkingRightController extends Controller
+class TrafficManagementController extends Controller
 {
     function index()
     {
         if (Auth::user()->role == 'user') {
-            return view('parking_right.current_parking_right');
+            return view('traffic_management.current_traffic_management');
         }
 
         return redirect()->route('auth.login');
@@ -21,7 +21,7 @@ class ParkingRightController extends Controller
     function archived()
     {
         if (Auth::user()->role == 'user') {
-            return view('parking_right.archived_parking_right');
+            return view('traffic_management.archived_traffic_management');
         }
 
         return redirect()->route('auth.login');

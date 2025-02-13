@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Livewire\ParkingRight;
+namespace App\Livewire\TrafficManagement;
 
-use App\Models\ParkingRight;
+use App\Models\TrafficManagement;
 use Carbon\Carbon;
 use DateTime;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -26,8 +27,8 @@ class Archived extends Component
 
     public function mount()
     {
-        $this->appCount = count(ParkingRight::where('terminal', 'CCP App')->get());
-        $this->parkingCount = count(ParkingRight::all());
+        $this->appCount = count(TrafficManagement::where('terminal', 'CCP App')->get());
+        $this->parkingCount = count(TrafficManagement::all());
         $this->migrateData();
     }
 
@@ -99,7 +100,7 @@ class Archived extends Component
     private function transferDataToDatabase()
     {
         // Step 1: Fetch all unique parking IDs from the database
-        $existingParkingIds = ParkingRight::pluck('parking_id')->toArray();
+        $existingParkingIds = TrafficManagement::pluck('parking_id')->toArray();
 
         // Step 2: Filter out records that already exist in the database
         $newData = array_filter($this->datasApp, function ($data) use ($existingParkingIds) {
@@ -116,7 +117,7 @@ class Archived extends Component
             }, $newData);
 
             // Insert the filtered data into the database
-            ParkingRight::insert($newDataWithTimestamps);
+            TrafficManagement::insert($newDataWithTimestamps);
 
             // Count newly inserted records
             $this->parkingCountThisWeek = count($newDataWithTimestamps);
@@ -129,19 +130,30 @@ class Archived extends Component
         }
 
         // Step 4: Refresh the dataset with distinct records from the database
-        $this->datas = ParkingRight::distinct()
-            ->whereDate('created_at', '<', Carbon::today())
-            ->orderBy('created_at', 'asc')
-            ->get(); // Reverse the collection
+        $this->datas = TrafficManagement::distinct()
+            ->whereDate(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), '<', Carbon::today())
+            ->orderBy(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), 'asc')
+            ->get();
 
         // Step 5: Calculate parkingCount based on today's date and time
-        $this->parkingCountThisWeek = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])->count();
-        $this->parkingCountThisMonth = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])->count();
-        $this->parkingCountThisYear = ParkingRight::whereBetween('created_at', [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()])->count();
+        $this->parkingCountThisWeek = TrafficManagement::whereBetween(
+            DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"),
+            [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]
+        )->count();
+
+        $this->parkingCountThisMonth = TrafficManagement::whereBetween(
+            DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"),
+            [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()]
+        )->count();
+
+        $this->parkingCountThisYear = TrafficManagement::whereBetween(
+            DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"),
+            [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()]
+        )->count();
     }
 
     public function render()
     {
-        return view('livewire.parking-right.archived');
+        return view('livewire.traffic-management.archived');
     }
 }
