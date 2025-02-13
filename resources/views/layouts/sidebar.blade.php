@@ -19,7 +19,7 @@
                     href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false"
                     aria-controls="collapseLayouts">
                     <div class="sb-nav-link-icon"><i class="fas fa-wrench"></i></div>
-                    Parking Right
+                    Traffic Management
                     <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                 </a>
                 <div class="collapse {{ (request()->routeIs('auth.current_parking_right') ? 'show' : request()->routeIs('auth.archived_parking_right')) ? 'show' : '' }}"

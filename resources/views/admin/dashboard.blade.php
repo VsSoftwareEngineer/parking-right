@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="description" content="" />
     <meta name="author" content="" />
-    <title>Dashboard - Admin Parking Right</title>
+    <title>Dashboard - Admin Traffic Management</title>
     @php
     include_once app_path('constants.php');
     $favicon = FAVICON;

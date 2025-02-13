@@ -34,7 +34,7 @@ class ParkingRightController extends Controller
             ], 401);
         }
 
-        // Fetch the list of parking rights
+        // Fetch the list of Traffic Managements
         $list = ParkingRight::all();
 
         // Transform the collection into an array

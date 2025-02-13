@@ -33,7 +33,7 @@ Route::middleware(['user_with_expiration'])->group(function () {
                 return (new UserDashboardController())->index();
             })->name('dashboard');
 
-            // Parking Rights
+            // Traffic Managements
             Route::get('/current-parking-rights', function () {
                 return (new ParkingRightController())->index();
             })->name('current_parking_right');

@@ -1,5 +1,5 @@
 <div class="container-fluid px-4">
-    <h1 class="pt-4">Parking Right</h1>
+    <h1 class="pt-4">Traffic Management</h1>
     <ol class="breadcrumb mb-4">
         <li class="breadcrumb-item active">Dashboard</li>
     </ol>
