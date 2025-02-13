@@ -52,6 +52,7 @@ class Dashboard extends Component
             'name' => 'required',
             'email' => 'required|unique:users,email|email',
             'password' => 'required',
+            'has_historical_event' => 'nullable|boolean'
         ]);
 
         // If validation passes, create the user
@@ -61,6 +62,7 @@ class Dashboard extends Component
                 'name' => $validateData['name'],
                 'email' => $validateData['email'],
                 'password' => Hash::make($validateData['password']),
+                'has_historical_event' => $this->has_historical_event ? 1 : 0, // Ensure it's saved as 1 or 0
             ]);
 
             ActivityLog::create([
