@@ -38,8 +38,8 @@
                     Historical Event
                 </a>
                 @endif
-                <a href="{{ route('auth.historical_event.event_list') }}"
-                    class="nav-link {{ request()->routeIs('auth.historical_event.event_list') ? 'active' : '' }}">
+                <a href="{{ route('auth.traffic_info') }}"
+                    class="nav-link {{ request()->routeIs('auth.traffic_info') ? 'active' : '' }}">
                     <div class="sb-nav-link-icon"><i class="fa-solid fa-traffic-light"></i></div>
                     Traffic Info
                 </a>

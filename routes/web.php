@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController as UserDashboardController;
 use App\Http\Controllers\HistoricalEventController;
 use App\Http\Controllers\TrafficManagementController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TrafficInfoController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -51,6 +52,10 @@ Route::middleware(['user_with_expiration'])->group(function () {
                     })->name('event_list');
                     Route::get('/edit/{id}', [HistoricalEventController::class, 'edit'])->name('edit_event');
                 });
+
+            Route::get('/traffic-info', function () {
+                return (new TrafficInfoController())->index();
+            })->name('traffic_info');
 
 
             Route::get('/logout-user', [UserDashboardController::class, 'logout'])->name('logout_user');
