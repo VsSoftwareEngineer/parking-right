@@ -16,7 +16,7 @@ class AdminSeeder extends Seeder
     {
         User::create([
             'name' => 'Admin',
-            'email' => 'admin@trafficManagement.com',
+            'email' => 'admin@trafficmanagement.com',
             'password' => Hash::make('vista12345'), // Use a secure password
             'role' => 'admin', // Assuming there’s a role field to differentiate users
         ]);
