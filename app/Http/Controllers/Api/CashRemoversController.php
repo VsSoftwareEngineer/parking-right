@@ -138,15 +138,22 @@ class CashRemoversController extends Controller
             ], 401);
         }
 
-        $cash = CashRemovals::findOrFail($id);
+        $cash = CashRemovals::find($id);
 
-        $cash->update($request->all());
+        if ($cash) {
+            $cash->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated Cash Removers Data',
+                'data' => $cash,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated Cash Removers Data',
-            'data' => $cash,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -171,11 +178,20 @@ class CashRemoversController extends Controller
             ], 401);
         }
 
-        CashRemovals::destroy($id);
+        $cash = CashRemovals::find($id);
+
+        if ($cash) {
+            $cash->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted Cash Remover Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted Cash Remover Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }

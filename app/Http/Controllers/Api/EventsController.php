@@ -138,15 +138,22 @@ class EventsController extends Controller
             ], 401);
         }
 
-        $event = Events::findOrFail($id);
+        $event = Events::find($id);
 
-        $event->update($request->all());
+        if ($event) {
+            $event->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated Event Data',
+                'data' => $event,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated Event Data',
-            'data' => $event,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -171,11 +178,20 @@ class EventsController extends Controller
             ], 401);
         }
 
-        Events::destroy($id);
+        $event = Events::find($id);
+
+        if ($event) {
+            $event->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted Event Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted Event Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }

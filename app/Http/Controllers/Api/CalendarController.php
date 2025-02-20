@@ -128,15 +128,22 @@ class CalendarController extends Controller
             ], 401);
         }
 
-        $calendar = Calender::findOrFail($id);
+        $calendar = Calender::find($id);
 
-        $calendar->update($request->all());
+        if ($calendar) {
+            $calendar->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated Calendar Data',
+                'data' => $calendar,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated Calendar Data',
-            'data' => $calendar,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -161,11 +168,20 @@ class CalendarController extends Controller
             ], 401);
         }
 
-        Calender::destroy($id);
+        $calendar = Calender::find($id);
+
+        if ($calendar) {
+            $calendar->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted Calendar Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted Calendar Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }

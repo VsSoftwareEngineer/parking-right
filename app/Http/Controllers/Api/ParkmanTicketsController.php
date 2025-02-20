@@ -148,15 +148,22 @@ class ParkmanTicketsController extends Controller
             ], 401);
         }
 
-        $parkman = ParkmanTickets::findOrFail($id);
+        $parkman = ParkmanTickets::find($id);
 
-        $parkman->update($request->all());
+        if ($parkman) {
+            $parkman->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated Parkman Ticket Data',
+                'data' => $parkman,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated Parkman Ticket Data',
-            'data' => $parkman,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -181,11 +188,20 @@ class ParkmanTicketsController extends Controller
             ], 401);
         }
 
-        ParkmanTickets::destroy($id);
+        $parkman = ParkmanTickets::find($id);
+
+        if ($parkman) {
+            $parkman->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted Parkman Ticket Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted Parkman Ticket Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }

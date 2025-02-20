@@ -131,15 +131,22 @@ class TariffController extends Controller
             ], 401);
         }
 
-        $tariff = Tariff::findOrFail($id);
+        $tariff = Tariff::find($id);
 
-        $tariff->update($request->all());
+        if ($tariff) {
+            $tariff->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated Tariff Data',
+                'data' => $tariff,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated Tariff Data',
-            'data' => $tariff,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -164,11 +171,20 @@ class TariffController extends Controller
             ], 401);
         }
 
-        Tariff::destroy($id);
+        $tariff = Tariff::find($id);
+
+        if ($tariff) {
+            $tariff->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted Tariff Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted Tariff Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }

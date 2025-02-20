@@ -142,15 +142,22 @@ class LprCapturesController extends Controller
             ], 401);
         }
 
-        $lpr = LprCaptures::findOrFail($id);
+        $lpr = LprCaptures::find($id);
 
-        $lpr->update($request->all());
+        if ($lpr) {
+            $lpr->update($request->all());
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Updated LPR Capture Data',
+                'data' => $lpr,
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Updated LPR Capture Data',
-            'data' => $lpr,
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 
     public function destroy($id, Request $request)
@@ -175,11 +182,20 @@ class LprCapturesController extends Controller
             ], 401);
         }
 
-        LprCaptures::destroy($id);
+        $lpr = LprCaptures::find($id);
+
+        if ($lpr) {
+            $lpr->destroy();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Successfully Deleted LPR Capture Data',
+            ], 200);
+        }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Successfully Deleted LPR Capture Data',
-        ], 200);
+            'success' => false,
+            'message' => 'Data Not Exist',
+        ], 404);
     }
 }
