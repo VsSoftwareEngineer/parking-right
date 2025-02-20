@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\CalendarController;
+use App\Http\Controllers\Api\CashRemoversController;
 use App\Http\Controllers\Api\Devices;
 use App\Http\Controllers\Api\DevicesController;
+use App\Http\Controllers\Api\EventsController;
+use App\Http\Controllers\Api\LprCapturesController;
+use App\Http\Controllers\Api\ParkmanTicketsController;
 use App\Http\Controllers\Api\PbpRegistrationsController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TariffController;
@@ -59,6 +63,38 @@ Route::prefix('traffic-management')
                     Route::get('/pbp-list',  'index');
                     Route::post('/pbp-store',  'store');
                     Route::get('/pbp-show/{id}',  'show');
+                });
+
+                Route::controller(CashRemoversController::class)->group(function () {
+                    Route::get('/cash-remover-list',  'index');
+                    Route::post('/cash-remover-store',  'store');
+                    Route::get('/cash-remover-show/{id}',  'show');
+                    Route::put('/cash-remover-update/{id}',  'update');
+                    Route::delete('/cash-remover-delete/{id}',  'destroy');
+                });
+
+                Route::controller(EventsController::class)->group(function () {
+                    Route::get('/events-list',  'index');
+                    Route::post('/event-store',  'store');
+                    Route::get('/event-show/{id}',  'show');
+                    Route::put('/event-update/{id}',  'update');
+                    Route::delete('/event-delete/{id}',  'destroy');
+                });
+
+                Route::controller(ParkmanTicketsController::class)->group(function () {
+                    Route::get('/parkman-ticket-list',  'index');
+                    Route::post('/parkman-ticket-store',  'store');
+                    Route::get('/parkman-ticket-show/{id}',  'show');
+                    Route::put('/parkman-ticket-update/{id}',  'update');
+                    Route::delete('/parkman-ticket-delete/{id}',  'destroy');
+                });
+
+                Route::controller(LprCapturesController::class)->group(function () {
+                    Route::get('/lpr-capture-list',  'index');
+                    Route::post('/lpr-capture-store',  'store');
+                    Route::get('/lpr-capture-show/{id}',  'show');
+                    Route::put('/lpr-capture-update/{id}',  'update');
+                    Route::delete('/lpr-capture-delete/{id}',  'destroy');
                 });
             });
     });

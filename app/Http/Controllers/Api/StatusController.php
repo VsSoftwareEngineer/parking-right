@@ -82,19 +82,19 @@ class StatusController extends Controller
 
         // Validate request
         $validate = $request->validate([
-            'machine_id' => 'required|string',
+            'machineId' => 'required|string',
             'status' => 'required|in:Inactive,OK,Warning,Error,Repair',
             'time' => 'required|date',
-            'error_flags' => 'nullable|integer',
-            'warning_flags' => 'nullable|integer',
+            'errorFlags' => 'nullable|integer',
+            'warningFlags' => 'nullable|integer',
         ]);
 
         $stat = Statuses::create([
-            'machine_id' => $validate['machine_id'],
+            'machineId' => $validate['machineId'],
             'status' => $validate['status'],
             'time' => $validate['time'],
-            'error_flags' => $validate['error_flags'] ?? null,
-            'warning_flags' => $validate['warning_flags'] ?? null,
+            'errorFlags' => $validate['errorFlags'] ?? null,
+            'warningFlags' => $validate['warningFlags'] ?? null,
         ]);
 
         return response()->json([

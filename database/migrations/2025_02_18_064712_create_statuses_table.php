@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('statuses', function (Blueprint $table) {
             $table->id();
-            $table->string('machine_id');
+            $table->string('machineId');
             $table->enum('status', ['Inactive', 'OK', 'Warning', 'Error', 'Repair']);
             $table->timestamp('time')->useCurrent();
-            $table->unsignedBigInteger('error_flags')->nullable(); // Stored as a 64-bit integer
-            $table->unsignedBigInteger('warning_flags')->nullable(); // Stored as a 64-bit integer
+            $table->unsignedBigInteger('errorFlags')->nullable(); // Stored as a 64-bit integer
+            $table->unsignedBigInteger('warningFlags')->nullable(); // Stored as a 64-bit integer
             $table->timestamps();
         });
     }

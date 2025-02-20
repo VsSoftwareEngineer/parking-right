@@ -28,4 +28,37 @@ class Device extends Model
         'coinsTinSize',
         'notesTinSize',
     ];
+
+    /**
+     * Define the relationship with the CashRemovals model.
+     */
+    public function cashRemovals()
+    {
+        return $this->hasMany(CashRemovals::class, 'machineId', 'machineId');
+    }
+
+    public function transaction()
+    {
+        return $this->hasMany(Transaction::class, 'machineId', 'machineId');
+    }
+
+    public function status()
+    {
+        return $this->hasMany(Statuses::class, 'machineId', 'machineId');
+    }
+
+    public function pbpRegistration()
+    {
+        return $this->hasMany(PbpRegistrations::class, 'machineId', 'machineId');
+    }
+
+    public function events()
+    {
+        return $this->hasMany(Events::class, 'machineId', 'machineId');
+    }
+
+    public function parkmanTicket()
+    {
+        return $this->hasMany(ParkmanTickets::class, 'machineId', 'machineId');
+    }
 }

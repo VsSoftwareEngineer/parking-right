@@ -28,4 +28,12 @@ class PbpRegistrations extends Model
         'expiryTime' => 'datetime',
         'customData' => 'array',
     ];
+
+    /**
+     * Define the relationship with the Device model.
+     */
+    public function device()
+    {
+        return $this->belongsTo(Device::class, 'machineId', 'machineId');
+    }
 }

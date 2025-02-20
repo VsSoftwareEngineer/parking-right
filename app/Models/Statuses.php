@@ -10,16 +10,24 @@ class Statuses extends Model
     use HasFactory;
 
     protected $fillable = [
-        'machine_id',
+        'machineId',
         'status',
         'time',
-        'error_flags',
-        'warning_flags',
+        'errorFlags',
+        'warningFlags',
     ];
 
     protected $casts = [
         'time' => 'datetime',
-        'error_flags' => 'integer',
-        'warning_flags' => 'integer',
+        'errorFlags' => 'integer',
+        'warningFlags' => 'integer',
     ];
+
+    /**
+     * Define the relationship with the Device model.
+     */
+    public function device()
+    {
+        return $this->belongsTo(Device::class, 'machineId', 'machineId');
+    }
 }

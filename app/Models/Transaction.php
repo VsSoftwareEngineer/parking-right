@@ -26,4 +26,12 @@ class Transaction extends Model
         'authCode',
         'DpsTxnRef'
     ];
+
+    /**
+     * Define the relationship with the Device model.
+     */
+    public function device()
+    {
+        return $this->belongsTo(Device::class, 'machineId', 'machineId');
+    }
 }
