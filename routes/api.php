@@ -29,70 +29,70 @@ Route::prefix('traffic-management')
             ->name('orikan.')
             ->group(function () {
                 Route::controller(DevicesController::class)->group(function () {
-                    Route::post('/devices-list',  'index');
-                    Route::post('/device-store',  'deviceStore');
+                    Route::any('/devices-list',  'index');
+                    Route::any('/device-store',  'deviceStore');
                 });
 
                 Route::controller(TransactionsController::class)->group(function () {
-                    Route::post('/transaction-list',  'index');
+                    Route::any('/transaction-list',  'index');
                     Route::post('/transaction-store',  'store');
                 });
 
                 Route::controller(TariffController::class)->group(function () {
-                    Route::post('/tariff-list',  'index');
+                    Route::any('/tariff-list',  'index');
                     Route::post('/tariff-store',  'store');
-                    Route::post('/tariff-show/{id}',  'show');
+                    Route::any('/tariff-show/{id}',  'show');
                     Route::put('/tariff-update/{id}',  'update');
                     Route::delete('/tariff-delete/{id}',  'destroy');
                 });
 
                 Route::controller(CalendarController::class)->group(function () {
-                    Route::post('/calendar-list',  'index');
+                    Route::any('/calendar-list',  'index');
                     Route::post('/calendar-store',  'store');
-                    Route::post('/calendar-show/{id}',  'show');
+                    Route::any('/calendar-show/{id}',  'show');
                     Route::put('/calendar-update/{id}',  'update');
                     Route::delete('/calendar-delete/{id}',  'destroy');
                 });
 
                 Route::controller(StatusController::class)->group(function () {
-                    Route::post('/statuses-list',  'index');
+                    Route::any('/statuses-list',  'index');
                     Route::post('/status-store',  'store');
                 });
 
                 Route::controller(PbpRegistrationsController::class)->group(function () {
-                    Route::post('/pbp-list',  'index');
+                    Route::any('/pbp-list',  'index');
                     Route::post('/pbp-store',  'store');
-                    Route::post('/pbp-show/{id}',  'show');
+                    Route::any('/pbp-show/{id}',  'show');
                 });
 
                 Route::controller(CashRemoversController::class)->group(function () {
-                    Route::post('/cash-remover-list',  'index');
+                    Route::any('/cash-remover-list',  'index');
                     Route::post('/cash-remover-store',  'store');
-                    Route::post('/cash-remover-show/{id}',  'show');
+                    Route::any('/cash-remover-show/{id}',  'show');
                     Route::put('/cash-remover-update/{id}',  'update');
                     Route::delete('/cash-remover-delete/{id}',  'destroy');
                 });
 
                 Route::controller(EventsController::class)->group(function () {
-                    Route::post('/events-list',  'index');
+                    Route::any('/events-list',  'index');
                     Route::post('/event-store',  'store');
-                    Route::post('/event-show/{id}',  'show');
+                    Route::any('/event-show/{id}',  'show');
                     Route::put('/event-update/{id}',  'update');
                     Route::delete('/event-delete/{id}',  'destroy');
                 });
 
                 Route::controller(ParkmanTicketsController::class)->group(function () {
-                    Route::post('/parkman-ticket-list',  'index');
+                    Route::any('/parkman-ticket-list',  'index');
                     Route::post('/parkman-ticket-store',  'store');
-                    Route::post('/parkman-ticket-show/{id}',  'show');
+                    Route::any('/parkman-ticket-show/{id}',  'show');
                     Route::put('/parkman-ticket-update/{id}',  'update');
                     Route::delete('/parkman-ticket-delete/{id}',  'destroy');
                 });
 
                 Route::controller(LprCapturesController::class)->group(function () {
-                    Route::post('/lpr-capture-list',  'index');
+                    Route::any('/lpr-capture-list',  'index');
                     Route::post('/lpr-capture-store',  'store');
-                    Route::post('/lpr-capture-show/{id}',  'show');
+                    Route::any('/lpr-capture-show/{id}',  'show');
                     Route::put('/lpr-capture-update/{id}',  'update');
                     Route::delete('/lpr-capture-delete/{id}',  'destroy');
                 });
