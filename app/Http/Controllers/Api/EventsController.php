@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Events;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 
 class EventsController extends Controller
 {
@@ -13,21 +15,35 @@ class EventsController extends Controller
     {
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
-        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
-            return response()->view('errors.forbidden', [
+        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide a valid Bearer token.',
+                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
             ], 401);
         }
 
-        // Extract token from Authorization header
-        $token = substr($authorizationHeader, 7);
+        // Extract and decode credentials from Basic Auth
+        $encodedCredentials = substr($authorizationHeader, 6);
+        $decodedCredentials = base64_decode($encodedCredentials);
 
-        // Validate the token in the cache
-        if (!Cache::has($token)) {
-            return response()->view('errors.forbidden', [
+        if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired token. Please generate a new token.',
+                'message' => 'Invalid Basic Authentication format. Use email:password.',
+            ], 401);
+        }
+
+        // Split into email and password
+        [$email, $password] = explode(':', $decodedCredentials, 2);
+
+        // Fetch user from database
+        $user = User::where('email', $email)->first();
+
+        // Validate email and password
+        if (!$user || !Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email or password.',
             ], 401);
         }
 
@@ -45,21 +61,35 @@ class EventsController extends Controller
     {
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
-        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
-            return response()->view('errors.forbidden', [
+        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide a valid Bearer token.',
+                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
             ], 401);
         }
 
-        // Extract token from Authorization header
-        $token = substr($authorizationHeader, 7);
+        // Extract and decode credentials from Basic Auth
+        $encodedCredentials = substr($authorizationHeader, 6);
+        $decodedCredentials = base64_decode($encodedCredentials);
 
-        // Validate the token in the cache
-        if (!Cache::has($token)) {
-            return response()->view('errors.forbidden', [
+        if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired token. Please generate a new token.',
+                'message' => 'Invalid Basic Authentication format. Use email:password.',
+            ], 401);
+        }
+
+        // Split into email and password
+        [$email, $password] = explode(':', $decodedCredentials, 2);
+
+        // Fetch user from database
+        $user = User::where('email', $email)->first();
+
+        // Validate email and password
+        if (!$user || !Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email or password.',
             ], 401);
         }
 
@@ -92,21 +122,35 @@ class EventsController extends Controller
     {
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
-        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
-            return response()->view('errors.forbidden', [
+        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide a valid Bearer token.',
+                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
             ], 401);
         }
 
-        // Extract token from Authorization header
-        $token = substr($authorizationHeader, 7);
+        // Extract and decode credentials from Basic Auth
+        $encodedCredentials = substr($authorizationHeader, 6);
+        $decodedCredentials = base64_decode($encodedCredentials);
 
-        // Validate the token in the cache
-        if (!Cache::has($token)) {
-            return response()->view('errors.forbidden', [
+        if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired token. Please generate a new token.',
+                'message' => 'Invalid Basic Authentication format. Use email:password.',
+            ], 401);
+        }
+
+        // Split into email and password
+        [$email, $password] = explode(':', $decodedCredentials, 2);
+
+        // Fetch user from database
+        $user = User::where('email', $email)->first();
+
+        // Validate email and password
+        if (!$user || !Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email or password.',
             ], 401);
         }
 
@@ -120,21 +164,35 @@ class EventsController extends Controller
     {
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
-        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
-            return response()->view('errors.forbidden', [
+        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide a valid Bearer token.',
+                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
             ], 401);
         }
 
-        // Extract token from Authorization header
-        $token = substr($authorizationHeader, 7);
+        // Extract and decode credentials from Basic Auth
+        $encodedCredentials = substr($authorizationHeader, 6);
+        $decodedCredentials = base64_decode($encodedCredentials);
 
-        // Validate the token in the cache
-        if (!Cache::has($token)) {
-            return response()->view('errors.forbidden', [
+        if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired token. Please generate a new token.',
+                'message' => 'Invalid Basic Authentication format. Use email:password.',
+            ], 401);
+        }
+
+        // Split into email and password
+        [$email, $password] = explode(':', $decodedCredentials, 2);
+
+        // Fetch user from database
+        $user = User::where('email', $email)->first();
+
+        // Validate email and password
+        if (!$user || !Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email or password.',
             ], 401);
         }
 
@@ -160,28 +218,42 @@ class EventsController extends Controller
     {
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
-        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
-            return response()->view('errors.forbidden', [
+        if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide a valid Bearer token.',
+                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
             ], 401);
         }
 
-        // Extract token from Authorization header
-        $token = substr($authorizationHeader, 7);
+        // Extract and decode credentials from Basic Auth
+        $encodedCredentials = substr($authorizationHeader, 6);
+        $decodedCredentials = base64_decode($encodedCredentials);
 
-        // Validate the token in the cache
-        if (!Cache::has($token)) {
-            return response()->view('errors.forbidden', [
+        if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired token. Please generate a new token.',
+                'message' => 'Invalid Basic Authentication format. Use email:password.',
+            ], 401);
+        }
+
+        // Split into email and password
+        [$email, $password] = explode(':', $decodedCredentials, 2);
+
+        // Fetch user from database
+        $user = User::where('email', $email)->first();
+
+        // Validate email and password
+        if (!$user || !Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email or password.',
             ], 401);
         }
 
         $event = Events::find($id);
 
         if ($event) {
-            $event->destroy();
+            $event->destroy($id);
 
             return response()->json([
                 'success' => true,
