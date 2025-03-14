@@ -43,6 +43,11 @@
                     <div class="sb-nav-link-icon"><i class="fa-solid fa-traffic-light"></i></div>
                     Traffic Info
                 </a>
+                <a class="nav-link {{ request()->routeIs('auth.power_bi') ? 'active' : '' }}"
+                    href="{{ route('auth.power_bi') }}">
+                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    Power BI
+                </a>
                 @endif
             </div>
         </div>

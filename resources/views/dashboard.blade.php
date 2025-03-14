@@ -37,6 +37,18 @@
         }, 5000); // 10000 milliseconds = 5 seconds
     </script>
 
+    <style>
+        .sb-nav-fixed {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            background: url("{{ asset('assets/images/background_utama_image2.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+        }
+    </style>
+
 
     <link rel="stylesheet" href="{{asset('css/bootstrap.min.css')}}">
     <link rel="stylesheet" href="{{asset('css/datatables.min.css')}}">

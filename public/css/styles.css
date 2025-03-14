@@ -8588,7 +8588,27 @@ fieldset:disabled .btn {
 
 .bg-primary {
     --bs-bg-opacity: 1;
-    background-color: #4f75ff !important;
+}
+
+.container-footer {
+    flex: 1; /* Takes up all available space */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Push content and footer apart */
+}
+
+.body-content {
+    padding-top: 3%;
+    flex-grow: 1; /* Ensures content expands to push footer down */
+}
+
+footer {
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    width: 100%;
+    position: relative;
 }
 
 .bg-secondary {

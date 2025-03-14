@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ManageAccessController;
 use App\Http\Controllers\DashboardController as UserDashboardController;
 use App\Http\Controllers\HistoricalEventController;
+use App\Http\Controllers\PowerBiController;
 use App\Http\Controllers\TrafficManagementController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TrafficInfoController;
@@ -56,6 +57,8 @@ Route::middleware(['user_with_expiration'])->group(function () {
             Route::get('/traffic-info', function () {
                 return (new TrafficInfoController())->index();
             })->name('traffic_info');
+
+            Route::get('/power-bi', [PowerBiController::class, 'index'])->name('power_bi');
 
 
             Route::get('/logout-user', [UserDashboardController::class, 'logout'])->name('logout_user');
