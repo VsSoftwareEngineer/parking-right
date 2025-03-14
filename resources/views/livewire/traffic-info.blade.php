@@ -1,3 +1,7 @@
+<?php
+    include_once app_path('constants.php');
+?>
+
 <div class="container-fluid px-4">
     <h1 class="pt-4">Traffic Info</h1>
     <ol class="breadcrumb mb-4">
@@ -31,6 +35,4 @@
     }
 </script>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBKE_vj90JNM2dZ6MRMjFbzkOCGk10GR8o&callback=initMap" async
-    defer>
-</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<?= MAP_API_KEY ?>&callback=initMap" async defer></script>
