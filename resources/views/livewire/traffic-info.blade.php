@@ -31,6 +31,6 @@
     }
 </script>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2tQpynqFTuzCj0zspyNXUloOYNk4sSBw&callback=initMap" async
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBKE_vj90JNM2dZ6MRMjFbzkOCGk10GR8o&callback=initMap" async
     defer>
 </script>
