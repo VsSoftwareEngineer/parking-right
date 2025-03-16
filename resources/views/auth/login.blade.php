@@ -22,10 +22,10 @@
 
         /* Container to push the footer down */
         .container-footer {
-            flex: 1;
-            /* Pushes the footer to the bottom */
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
+            /* Ensure the container takes full height of the viewport */
             justify-content: space-between;
         }
 
@@ -36,6 +36,11 @@
             text-align: center;
             padding: 10px 0;
             width: 100%;
+        }
+
+        .content {
+            flex-grow: 1;
+            /* Ensures that the content area grows to take the available space */
         }
     </style>
     <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
@@ -56,7 +61,7 @@
 
         <!-- Footer -->
         <footer>
-            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP)</p>
+            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP). Develop by <b><em>Nafiz Mansor</em></b></p>
         </footer>
     </div>
 </body>
