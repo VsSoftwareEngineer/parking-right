@@ -16,10 +16,13 @@ class CalendarController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -27,10 +30,13 @@ class CalendarController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -41,20 +47,26 @@ class CalendarController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Fetch the list of parking rights
         $list = Calender::all();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'All Calendar Data Received',
-            'data' => $list,
-        ]);
+        return response()->json(
+            [
+                'success' => true,
+                'message' => 'All Calendar Data Received',
+                'data' => $list,
+            ],
+            200,
+        );
     }
 
     public function store(Request $request)
@@ -62,10 +74,13 @@ class CalendarController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -73,10 +88,13 @@ class CalendarController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -87,25 +105,43 @@ class CalendarController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Validate request
         $validate = $request->validate([
-            'data' => 'required|array',
-            'data.*' => 'integer' // Ensure each date is an integer
+            'calendars' => 'required|array',
+            'calendars.*.data' => 'required|array',
+            'calendars.*.data.*' => 'integer',
         ]);
 
-        $calendar = Calender::create(['data' => json_encode($request->data)]);
+        $createdCalendars = [];
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Successfully Created Calendar in Databases',
-            'data' => $calendar,
-        ], 201);
+        foreach ($validate['calendars'] as $calendarData) {
+            $createdCalendars[] = Calender::create([
+                'data' => json_encode($calendarData['data']),
+            ]);
+        }
+
+        // return response()->json(
+        //     [
+        //         'success' => true,
+        //         'message' => 'Successfully created calendars in the database',
+        //         'data' => $createdCalendars,
+        //     ],
+        //     200,
+        // );
+
+        return response()->json(
+            null,
+            200,
+        );
     }
 
     public function show($id, Request $request)
@@ -113,10 +149,13 @@ class CalendarController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -124,10 +163,13 @@ class CalendarController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -138,16 +180,22 @@ class CalendarController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => Calender::findOrFail($id),
-        ], 200);
+        return response()->json(
+            [
+                'success' => true,
+                'data' => Calender::findOrFail($id),
+            ],
+            200,
+        );
     }
 
     public function update(Request $request, $id)
@@ -155,10 +203,13 @@ class CalendarController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -166,10 +217,13 @@ class CalendarController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -180,10 +234,13 @@ class CalendarController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         $calendar = Calender::find($id);
@@ -191,17 +248,23 @@ class CalendarController extends Controller
         if ($calendar) {
             $calendar->update($request->all());
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Successfully Updated Calendar Data',
-                'data' => $calendar,
-            ], 200);
+            return response()->json(
+                [
+                    'success' => true,
+                    'message' => 'Successfully Updated Calendar Data',
+                    'data' => $calendar,
+                ],
+                200,
+            );
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Data Not Exist',
-        ], 404);
+        return response()->json(
+            [
+                'success' => false,
+                'message' => 'Data Not Exist',
+            ],
+            404,
+        );
     }
 
     public function destroy($id, Request $request)
@@ -209,10 +272,13 @@ class CalendarController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -220,10 +286,13 @@ class CalendarController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -234,10 +303,13 @@ class CalendarController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         $calendar = Calender::find($id);
@@ -245,15 +317,21 @@ class CalendarController extends Controller
         if ($calendar) {
             $calendar->destroy($id);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Successfully Deleted Calendar Data',
-            ], 200);
+            return response()->json(
+                [
+                    'success' => true,
+                    'message' => 'Successfully Deleted Calendar Data',
+                ],
+                200,
+            );
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Data Not Exist',
-        ], 404);
+        return response()->json(
+            [
+                'success' => false,
+                'message' => 'Data Not Exist',
+            ],
+            404,
+        );
     }
 }

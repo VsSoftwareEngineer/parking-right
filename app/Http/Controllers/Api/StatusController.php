@@ -112,25 +112,26 @@ class StatusController extends Controller
 
         // Validate request
         $validate = $request->validate([
-            'machineId' => 'required|string',
-            'status' => 'required|in:Inactive,OK,Warning,Error,Repair',
-            'time' => 'required|date',
-            'errorFlags' => 'nullable|integer',
-            'warningFlags' => 'nullable|integer',
+            'statuses' => 'required|array',
+            'statuses.*.machineId' => 'required|string',
+            'statuses.*.status' => 'required|in:Inactive,OK,Warning,Error,Repair',
+            'statuses.*.time' => 'required|date',
+            'statuses.*.errorFlags' => 'nullable|integer',
+            'statuses.*.warningFlags' => 'nullable|integer',
         ]);
 
-        $stat = Statuses::create([
-            'machineId' => $validate['machineId'],
-            'status' => $validate['status'],
-            'time' => $validate['time'],
-            'errorFlags' => $validate['errorFlags'] ?? null,
-            'warningFlags' => $validate['warningFlags'] ?? null,
-        ]);
+        $createdStatuses = [];
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Successfully Created Status in Databases',
-            'data' => $stat,
-        ], 201);
+        foreach ($validate['statuses'] as $statusData) {
+            $createdStatuses[] = Statuses::create($statusData);
+        }
+
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => 'Successfully created statuses in the database',
+        //     'data' => $createdStatuses,
+        // ], 200);
+
+        return response()->json(null, 200);
     }
 }

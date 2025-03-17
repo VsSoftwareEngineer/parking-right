@@ -16,10 +16,13 @@ class PbpRegistrationsController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -27,10 +30,13 @@ class PbpRegistrationsController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -41,10 +47,13 @@ class PbpRegistrationsController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Fetch the list of parking rights
@@ -62,10 +71,13 @@ class PbpRegistrationsController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -73,10 +85,13 @@ class PbpRegistrationsController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -87,10 +102,13 @@ class PbpRegistrationsController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Accept empty request (Heartbeat/Ping)
@@ -100,25 +118,38 @@ class PbpRegistrationsController extends Controller
 
         // Validate request
         $validate = $request->validate([
-            'machineId' => 'required|string',
-            'txnId' => 'required|integer',
-            'purchaseTime' => 'required|date',
-            'startTime' => 'required|date',
-            'expiryTime' => 'required|date|after:start_time',
-            'plate' => 'required|string',
-            'mop' => 'required|in:Unknown,Cash,Phone,Credit Card',
-            'amount' => 'required|numeric|between:0,9999999.9999',
-            'tariffType' => 'required|string',
-            'customData' => 'nullable|json',
+            'registrations' => 'required|array',
+            'registrations.*.machineId' => 'required|string',
+            'registrations.*.txnId' => 'required|integer',
+            'registrations.*.purchaseTime' => 'required|date',
+            'registrations.*.startTime' => 'required|date',
+            'registrations.*.expiryTime' => 'required|date|after:registrations.*.startTime',
+            'registrations.*.plate' => 'required|string',
+            'registrations.*.mop' => 'required|in:Unknown,Cash,Phone,Credit Card',
+            'registrations.*.amount' => 'required|numeric|between:0,9999999.9999',
+            'registrations.*.tariffType' => 'required|string',
+            'registrations.*.customData' => 'nullable|json',
         ]);
 
-        $pbp = PbpRegistrations::create($validate);
+        $createdRegistrations = [];
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Successfully Created PBP Registration in Databases',
-            'data' => $pbp,
-        ], 201);
+        foreach ($validate['registrations'] as $registrationData) {
+            $createdRegistrations[] = PbpRegistrations::create($registrationData);
+        }
+
+        // return response()->json(
+        //     [
+        //         'success' => true,
+        //         'message' => 'Successfully created PBP registrations in the database',
+        //         'data' => $createdRegistrations,
+        //     ],
+        //     200,
+        // );
+
+        return response()->json(
+            null,
+            200,
+        );
     }
 
     public function show($id, Request $request)
@@ -126,10 +157,13 @@ class PbpRegistrationsController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -137,10 +171,13 @@ class PbpRegistrationsController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -151,15 +188,21 @@ class PbpRegistrationsController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => PbpRegistrations::findOrFail($id),
-        ], 200);
+        return response()->json(
+            [
+                'success' => true,
+                'data' => PbpRegistrations::findOrFail($id),
+            ],
+            200,
+        );
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -17,10 +18,13 @@ class TransactionsController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -28,10 +32,13 @@ class TransactionsController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -42,10 +49,13 @@ class TransactionsController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Fetch the list of parking rights
@@ -71,11 +81,14 @@ class TransactionsController extends Controller
             ];
         });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'All Transactions Data Received',
-            'data' => $data,
-        ]);
+        return response()->json(
+            [
+                'success' => true,
+                'message' => 'All Transactions Data Received',
+                'data' => $data,
+            ],
+            200,
+        );
     }
 
     public function store(Request $request)
@@ -83,10 +96,13 @@ class TransactionsController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -94,10 +110,13 @@ class TransactionsController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -108,10 +127,13 @@ class TransactionsController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Handle empty requests as heartbeats
@@ -121,54 +143,60 @@ class TransactionsController extends Controller
 
         // Validate request
         $validate = $request->validate([
-            'id' => 'required|integer',
-            'machineId' => 'required|string',
-            'mop' => 'required|string|in:Unknown,Cash,Phone,Credit Card',
-            'txnType' => 'required|string|in:Auth,Sale,Reversal',
-            'approval' => 'required|string|in:Approved,Declined',
-            'txnId' => 'required|integer',
-            'amount' => 'required|numeric|min:0',
-            'txnTime' => 'required|date',
-            'txnExpiry' => 'required|date',
-            'plate' => 'nullable|string',
-            'cardType' => 'nullable|string',
-            'cardNumber' => 'nullable|string',
-            'authCode' => 'nullable|string',
-            'DpsTxnRef' => 'nullable|string',
+            'transactions' => 'required|array',
+            'transactions.*.machineId' => 'required|string',
+            'transactions.*.mop' => 'required|string|in:Unknown,Cash,Phone,Credit Card',
+            'transactions.*.txnType' => 'required|string|in:Auth,Sale,Reversal',
+            'transactions.*.approval' => 'required|string|in:Approved,Declined',
+            'transactions.*.txnId' => 'required|integer',
+            'transactions.*.amount' => 'required|numeric|min:0',
+            'transactions.*.txnTime' => 'required|date',
+            'transactions.*.txnExpiry' => 'required|date',
+            'transactions.*.plate' => 'nullable|string',
+            'transactions.*.cardType' => 'nullable|string',
+            'transactions.*.cardNumber' => 'nullable|string',
+            'transactions.*.authCode' => 'nullable|string',
+            'transactions.*.DpsTxnRef' => 'nullable|string',
         ]);
 
-        // Only store approved sales
-        if ($validate['txnType'] === 'Sale' && $validate['approval'] === 'Approved') {
-            // Generate a UUID for parking_id
-            $transactionId = (string) Str::uuid();
+        $createdTransactions = [];
 
-            $trans = Transaction::create([
-                'transactionId' => $transactionId,
-                'machineId' => $validate['machineId'],
-                'mop' => $validate['mop'],
-                'txnType' => $validate['txnType'],
-                'approval' => $validate['approval'],
-                'txnId' => $validate['txnId'],
-                'amount' => $validate['amount'],
-                'txnTime' => $validate['txnTime'],
-                'txnExpiry' => $validate['txnExpiry'],
-                'plate' => $validate['plate'] ?? null,
-                'cardType' => $validate['cardType'] ?? null,
-                'cardNumber' => $validate['cardNumber'] ?? null, // Fix here
-                'authCode' => $validate['authCode'] ?? null, // Fix here
-                'DpsTxnRef' => $validate['DpsTxnRef'] ?? null,
-            ]);
+        foreach ($validate['transactions'] as $transactionData) {
+            // Only store approved sales
+            if ($transactionData['txnType'] === 'Sale' && $transactionData['approval'] === 'Approved') {
+                $transactionId = (string) Str::uuid();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Successfully Created Transaction in Databases',
-                'data' => $trans,
-            ], 201);
+                // Convert txnTime & txnExpiry to MySQL datetime format
+                $transactionData['txnTime'] = Carbon::parse($transactionData['txnTime'])->format('Y-m-d H:i:s');
+                $transactionData['txnExpiry'] = Carbon::parse($transactionData['txnExpiry'])->format('Y-m-d H:i:s');
+
+                $transactionData['transactionId'] = $transactionId;
+                $createdTransactions[] = Transaction::create($transactionData);
+            }
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Transaction ignored',
-        ], 200);
+        if (empty($createdTransactions)) {
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'No transactions stored',
+                ],
+                200,
+            );
+        }
+
+        // return response()->json(
+        //     [
+        //         'success' => true,
+        //         'message' => 'Successfully created transactions in the database',
+        //         'data' => $createdTransactions,
+        //     ],
+        //     200,
+        // );
+
+        return response()->json(
+            null,
+            200,
+        );
     }
 }

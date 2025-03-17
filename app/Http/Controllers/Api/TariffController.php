@@ -95,20 +95,24 @@ class TariffController extends Controller
 
         // Validate request
         $validate = $request->validate([
-            'name' => 'required|string',
-            'xml' => 'required|string'
+            'tariffs' => 'required|array',
+            'tariffs.*.name' => 'required|string',
+            'tariffs.*.xml' => 'required|string',
         ]);
 
-        $tariff = Tariff::create([
-            'name' => $validate['name'],
-            'xml' => $validate['xml'],
-        ]);
+        $createdTariffs = [];
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Successfully Created Tariff in Databases',
-            'data' => $tariff,
-        ], 201);
+        foreach ($validate['tariffs'] as $tariffData) {
+            $createdTariffs[] = Tariff::create($tariffData);
+        }
+
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => 'Successfully created tariffs in the database',
+        //     'data' => $createdTariffs,
+        // ], 200);
+
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)

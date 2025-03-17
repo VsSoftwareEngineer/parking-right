@@ -17,10 +17,13 @@ class DevicesController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -28,10 +31,13 @@ class DevicesController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -42,10 +48,13 @@ class DevicesController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Fetch the list of devices
@@ -74,11 +83,14 @@ class DevicesController extends Controller
             ];
         });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'All Devices Data Received',
-            'data' => $data,
-        ]);
+        return response()->json(
+            [
+                'success' => true,
+                'message' => 'All Devices Data Received',
+                'data' => $data,
+            ],
+            200,
+        );
     }
 
     public function deviceStore(Request $request)
@@ -86,10 +98,13 @@ class DevicesController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -97,10 +112,13 @@ class DevicesController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -111,58 +129,55 @@ class DevicesController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         $validate = $request->validate([
-            'active' => 'nullable|string|max:255',
-            'machineId' => 'required|string|max:32',
-            'serialNumber' => 'required|string|max:32',
-            'description' => 'nullable|string|max:255',
-            'model' => 'required|string|max:32',
-            'areaName' => 'required|string|max:50',
-            'precinctName' => 'required|string|max:50',
-            'locationName' => 'required|string|max:50',
-            'tariffName' => 'required|string|max:50',
-            'controlledSpaces' => 'required|integer',
-            'latitude' => 'nullable|numeric',
-            'longitude' => 'nullable|numeric',
-            'pbpZoneName' => 'nullable|string|max:50',
-            'pbpLocationName' => 'nullable|string|max:50',
-            'coinsTinSize' => 'required|numeric',
-            'notesTinSize' => 'nullable|numeric',
+            'devices' => 'required|array',
+            'devices.*.active' => 'nullable|string|max:255',
+            'devices.*.machineId' => 'required|string|max:32',
+            'devices.*.serialNumber' => 'required|string|max:32',
+            'devices.*.description' => 'nullable|string|max:255',
+            'devices.*.model' => 'required|string|max:32',
+            'devices.*.areaName' => 'required|string|max:50',
+            'devices.*.precinctName' => 'required|string|max:50',
+            'devices.*.locationName' => 'required|string|max:50',
+            'devices.*.tariffName' => 'required|string|max:50',
+            'devices.*.controlledSpaces' => 'required|integer',
+            'devices.*.latitude' => 'nullable|numeric',
+            'devices.*.longitude' => 'nullable|numeric',
+            'devices.*.pbpZoneName' => 'nullable|string|max:50',
+            'devices.*.pbpLocationName' => 'nullable|string|max:50',
+            'devices.*.coinsTinSize' => 'required|numeric',
+            'devices.*.notesTinSize' => 'nullable|numeric',
         ]);
 
-        // Generate a UUID for parking_id
-        $deviceId = (string) Str::uuid();
+        $createdDevices = [];
 
-        $device = Device::create([
-            'deviceId' => $deviceId,
-            'active' => $validate['active'] ?? null,
-            'machineId' => $validate['machineId'],
-            'serialNumber' => $validate['serialNumber'],
-            'description' => $validate['description'] ?? null,
-            'model' => $validate['model'],
-            'areaName' => $validate['areaName'],
-            'precinctName' => $validate['precinctName'],
-            'locationName' => $validate['locationName'],
-            'tariffName' => $validate['tariffName'],
-            'controlledSpaces' => $validate['controlledSpaces'],
-            'latitude' => $validate['latitude'] ?? null, // Fix here
-            'longitude' => $validate['longitude'] ?? null, // Fix here
-            'pbpZoneName' => $validate['pbpZoneName'] ?? null,
-            'pbpLocationName' => $validate['pbpLocationName'] ?? null,
-            'coinsTinSize' => $validate['coinsTinSize'],
-            'notesTinSize' => $validate['notesTinSize'] ?? null,
-        ]);
+        foreach ($validate['devices'] as $deviceData) {
+            $deviceId = (string) Str::uuid();
+            $deviceData['deviceId'] = $deviceId;
+            $createdDevices[] = Device::create($deviceData);
+        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Successfully Created Device in Databases',
-            'data' => $device,
-        ]);
+        // return response()->json(
+        //     [
+        //         'success' => true,
+        //         'message' => 'Successfully created devices in the database',
+        //         'data' => $createdDevices,
+        //     ],
+        //     200,
+        // );
+
+        return response()->json(
+            null,
+            200,
+        );
     }
 }
