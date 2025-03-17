@@ -61,7 +61,7 @@
 
         <!-- Footer -->
         <footer>
-            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP)</p>
+            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP). Develop by <b><em>Nafiz Mansor</em></b></p>
         </footer>
     </div>
 
