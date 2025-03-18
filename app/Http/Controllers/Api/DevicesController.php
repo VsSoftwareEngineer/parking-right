@@ -138,29 +138,29 @@ class DevicesController extends Controller
             );
         }
 
+        // Validate request data directly as an array of devices
         $validate = $request->validate([
-            'devices' => 'required|array',
-            'devices.*.active' => 'nullable|string|max:255',
-            'devices.*.machineId' => 'required|string|max:32',
-            'devices.*.serialNumber' => 'required|string|max:32',
-            'devices.*.description' => 'nullable|string|max:255',
-            'devices.*.model' => 'required|string|max:32',
-            'devices.*.areaName' => 'required|string|max:50',
-            'devices.*.precinctName' => 'required|string|max:50',
-            'devices.*.locationName' => 'required|string|max:50',
-            'devices.*.tariffName' => 'required|string|max:50',
-            'devices.*.controlledSpaces' => 'required|integer',
-            'devices.*.latitude' => 'nullable|numeric',
-            'devices.*.longitude' => 'nullable|numeric',
-            'devices.*.pbpZoneName' => 'nullable|string|max:50',
-            'devices.*.pbpLocationName' => 'nullable|string|max:50',
-            'devices.*.coinsTinSize' => 'required|numeric',
-            'devices.*.notesTinSize' => 'nullable|numeric',
+            '*.active' => 'nullable|string|max:255',
+            '*.machineId' => 'required|string|max:32',
+            '*.serialNumber' => 'required|string|max:32',
+            '*.description' => 'nullable|string|max:255',
+            '*.model' => 'required|string|max:32',
+            '*.areaName' => 'required|string|max:50',
+            '*.precinctName' => 'required|string|max:50',
+            '*.locationName' => 'required|string|max:50',
+            '*.tariffName' => 'required|string|max:50',
+            '*.controlledSpaces' => 'required|integer',
+            '*.latitude' => 'nullable|numeric',
+            '*.longitude' => 'nullable|numeric',
+            '*.pbpZoneName' => 'nullable|string|max:50',
+            '*.pbpLocationName' => 'nullable|string|max:50',
+            '*.coinsTinSize' => 'required|numeric',
+            '*.notesTinSize' => 'nullable|numeric',
         ]);
 
         $createdDevices = [];
 
-        foreach ($validate['devices'] as $deviceData) {
+        foreach ($validate as $deviceData) {
             $deviceId = (string) Str::uuid();
             $deviceData['deviceId'] = $deviceId;
             $createdDevices[] = Device::create($deviceData);
@@ -175,9 +175,6 @@ class DevicesController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 }

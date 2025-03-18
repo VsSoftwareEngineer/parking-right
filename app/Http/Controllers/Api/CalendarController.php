@@ -114,21 +114,19 @@ class CalendarController extends Controller
             );
         }
 
-        // Validate request
+        // Validate request directly as an array of calendars
         $validate = $request->validate([
-            'calendars' => 'required|array',
-            'calendars.*.data' => 'required|array',
-            'calendars.*.data.*' => 'integer',
+            '*.data' => 'required|array',
+            '*.data.*' => 'integer',
         ]);
 
         $createdCalendars = [];
 
-        foreach ($validate['calendars'] as $calendarData) {
+        foreach ($validate as $calendarData) {
             $createdCalendars[] = Calender::create([
                 'data' => json_encode($calendarData['data']),
             ]);
         }
-
 
         // return response()->json(
         //     [
@@ -139,10 +137,7 @@ class CalendarController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)

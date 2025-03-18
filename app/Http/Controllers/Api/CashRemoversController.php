@@ -117,21 +117,20 @@ class CashRemoversController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of cashRemovals
         $validate = $request->validate([
-            'cashRemovals' => 'required|array',
-            'cashRemovals.*.machineId' => 'required|string',
-            'cashRemovals.*.sequenceNumber' => 'required|integer',
-            'cashRemovals.*.removalTime' => 'required|date',
-            'cashRemovals.*.amountCoins' => 'nullable|numeric|min:0',
-            'cashRemovals.*.amountNotes' => 'nullable|numeric|min:0',
-            'cashRemovals.*.tinRemoved' => 'nullable|numeric',
-            'cashRemovals.*.tinInserted' => 'nullable|numeric',
+            '*.machineId' => 'required|string',
+            '*.sequenceNumber' => 'required|integer',
+            '*.removalTime' => 'required|date',
+            '*.amountCoins' => 'nullable|numeric|min:0',
+            '*.amountNotes' => 'nullable|numeric|min:0',
+            '*.tinRemoved' => 'nullable|numeric',
+            '*.tinInserted' => 'nullable|numeric',
         ]);
 
         $createdCashRemovals = [];
 
-        foreach ($validate['cashRemovals'] as $cashData) {
+        foreach ($validate as $cashData) {
             // Convert removalTime to MySQL DATETIME format
             $cashData['removalTime'] = Carbon::parse($cashData['removalTime'])->format('Y-m-d H:i:s');
 
@@ -147,10 +146,7 @@ class CashRemoversController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)

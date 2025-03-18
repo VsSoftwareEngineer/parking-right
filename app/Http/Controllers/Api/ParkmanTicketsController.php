@@ -117,31 +117,30 @@ class ParkmanTicketsController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of tickets
         $validate = $request->validate([
-            'tickets' => 'required|array',
-            'tickets.*.ticketId' => 'required|string|unique:parkman_tickets,ticketId',
-            'tickets.*.generationMethod' => 'required|string',
-            'tickets.*.machineId' => 'nullable|string',
-            'tickets.*.received' => 'nullable|date',
-            'tickets.*.dateVisited' => 'nullable|date',
-            'tickets.*.closedTicket' => 'nullable|date',
-            'tickets.*.ezicomStatus_change' => 'nullable|date',
-            'tickets.*.travelTime' => 'nullable|integer',
-            'tickets.*.travelDistance' => 'nullable|integer',
-            'tickets.*.technician' => 'nullable|string',
-            'tickets.*.amountCoinsFound' => 'nullable|numeric',
-            'tickets.*.auditAmountIfReset' => 'nullable|numeric',
-            'tickets.*.partsUsed' => 'nullable|string',
-            'tickets.*.faultsFound' => 'nullable|string',
-            'tickets.*.actionsTaken' => 'nullable|string',
-            'tickets.*.ticketStatus' => 'required|string',
-            'tickets.*.labourHours' => 'nullable|integer',
+            '*.ticketId' => 'required|string|unique:parkman_tickets,ticketId',
+            '*.generationMethod' => 'required|string',
+            '*.machineId' => 'nullable|string',
+            '*.received' => 'nullable|date',
+            '*.dateVisited' => 'nullable|date',
+            '*.closedTicket' => 'nullable|date',
+            '*.ezicomStatus_change' => 'nullable|date',
+            '*.travelTime' => 'nullable|integer',
+            '*.travelDistance' => 'nullable|integer',
+            '*.technician' => 'nullable|string',
+            '*.amountCoinsFound' => 'nullable|numeric',
+            '*.auditAmountIfReset' => 'nullable|numeric',
+            '*.partsUsed' => 'nullable|string',
+            '*.faultsFound' => 'nullable|string',
+            '*.actionsTaken' => 'nullable|string',
+            '*.ticketStatus' => 'required|string',
+            '*.labourHours' => 'nullable|integer',
         ]);
 
         $createdTickets = [];
 
-        foreach ($validate['tickets'] as $ticketData) {
+        foreach ($validate as $ticketData) {
             // Convert date fields to MySQL DATETIME format
             foreach (['received', 'dateVisited', 'closedTicket', 'ezicomStatus_change'] as $dateField) {
                 if (!empty($ticketData[$dateField])) {

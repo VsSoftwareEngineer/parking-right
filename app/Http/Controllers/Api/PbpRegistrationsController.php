@@ -116,24 +116,23 @@ class PbpRegistrationsController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of registrations
         $validate = $request->validate([
-            'registrations' => 'required|array',
-            'registrations.*.machineId' => 'required|string',
-            'registrations.*.txnId' => 'required|integer',
-            'registrations.*.purchaseTime' => 'required|date',
-            'registrations.*.startTime' => 'required|date',
-            'registrations.*.expiryTime' => 'required|date|after:registrations.*.startTime',
-            'registrations.*.plate' => 'required|string',
-            'registrations.*.mop' => 'required|in:Unknown,Cash,Phone,Credit Card',
-            'registrations.*.amount' => 'required|numeric|between:0,9999999.9999',
-            'registrations.*.tariffType' => 'required|string',
-            'registrations.*.customData' => 'nullable|json',
+            '*.machineId' => 'required|string',
+            '*.txnId' => 'required|integer',
+            '*.purchaseTime' => 'required|date',
+            '*.startTime' => 'required|date',
+            '*.expiryTime' => 'required|date|after:*.startTime',
+            '*.plate' => 'required|string',
+            '*.mop' => 'required|in:Unknown,Cash,Phone,Credit Card',
+            '*.amount' => 'required|numeric|between:0,9999999.9999',
+            '*.tariffType' => 'required|string',
+            '*.customData' => 'nullable|json',
         ]);
 
         $createdRegistrations = [];
 
-        foreach ($validate['registrations'] as $registrationData) {
+        foreach ($validate as $registrationData) {
             $createdRegistrations[] = PbpRegistrations::create($registrationData);
         }
 
@@ -146,10 +145,7 @@ class PbpRegistrationsController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)
