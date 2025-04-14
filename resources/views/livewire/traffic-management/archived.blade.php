@@ -87,7 +87,9 @@
                                 <th>Paid (RM)</th>
                                 <th>Creation Date</th>
                                 <th>Creation Time</th>
-                                <th>Zone</th>
+                                <th>PBT</th>
+                                <th>Area&emsp;&emsp;&emsp;</th>
+                                <th>Location</th>
                                 <th>Terminal&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</th>
                                 <th>Transaction No</th>
                                 <th>Server Call Date</th>
@@ -107,7 +109,9 @@
                                 <td>{{ number_format($data->paid_amount, 2) }}</td>
                                 <td>{{ $data->creation_date }}</td>
                                 <td>{{ $data->creation_time }}</td>
-                                <td>{{ $data->zone }}</td>
+                                <td>{{ $data->pbt }}</td>
+                                <td>{{ $data->area }}</td>
+                                <td>{{ $data->state }}</td>
                                 <td>{{ $data->terminal }}&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;</td>
                                 <td>{{ $data->transaction_no }}</td>
                                 <td>{{ $data->getServerDateAttribute() }}</td>

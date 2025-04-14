@@ -21,7 +21,9 @@ class TrafficManagement extends Model
         'paid_amount',
         'creation_date',
         'creation_time',
-        'zone',
+        'pbt',
+        'area',
+        'state',
         'terminal',
         'transaction_no'
     ];

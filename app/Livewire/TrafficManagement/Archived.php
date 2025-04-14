@@ -88,7 +88,9 @@ class Archived extends Component
                 'paid_amount' => $transaction['amount'] ?? null,
                 'creation_date' => $creationDate,
                 'creation_time' => $creationTime,
-                'zone' => $parking['location'] . ' - ' . $parking['pbt'],
+                'pbt' => $parking['location'] . ' - ' . $parking['pbt'],
+                'area' => $parking['area'],
+                'state' => $parking['state'],
                 'terminal' => 'CCP App',
                 'transaction_no' => $parking['noReceipt'],
             ];
@@ -154,6 +156,8 @@ class Archived extends Component
 
     public function render()
     {
+
+        // dd($this->datas);
         return view('livewire.traffic-management.archived');
     }
 }
