@@ -141,27 +141,26 @@ class TransactionsController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of transactions
         $validate = $request->validate([
-            'transactions' => 'required|array',
-            'transactions.*.machineId' => 'required|string',
-            'transactions.*.mop' => 'required|string|in:Unknown,Cash,Phone,Credit Card',
-            'transactions.*.txnType' => 'required|string|in:Auth,Sale,Reversal',
-            'transactions.*.approval' => 'required|string|in:Approved,Declined',
-            'transactions.*.txnId' => 'required|integer',
-            'transactions.*.amount' => 'required|numeric|min:0',
-            'transactions.*.txnTime' => 'required|date',
-            'transactions.*.txnExpiry' => 'required|date',
-            'transactions.*.plate' => 'nullable|string',
-            'transactions.*.cardType' => 'nullable|string',
-            'transactions.*.cardNumber' => 'nullable|string',
-            'transactions.*.authCode' => 'nullable|string',
-            'transactions.*.DpsTxnRef' => 'nullable|string',
+            '*.machineId' => 'required|string',
+            '*.mop' => 'required|string|in:Unknown,Cash,Phone,Credit Card',
+            '*.txnType' => 'required|string|in:Auth,Sale,Reversal',
+            '*.approval' => 'required|string|in:Approved,Declined',
+            '*.txnId' => 'required|integer',
+            '*.amount' => 'required|numeric|min:0',
+            '*.txnTime' => 'required|date',
+            '*.txnExpiry' => 'required|date',
+            '*.plate' => 'nullable|string',
+            '*.cardType' => 'nullable|string',
+            '*.cardNumber' => 'nullable|string',
+            '*.authCode' => 'nullable|string',
+            '*.DpsTxnRef' => 'nullable|string',
         ]);
 
         $createdTransactions = [];
 
-        foreach ($validate['transactions'] as $transactionData) {
+        foreach ($validate as $transactionData) {
             // Only store approved sales
             if ($transactionData['txnType'] === 'Sale' && $transactionData['approval'] === 'Approved') {
                 $transactionId = (string) Str::uuid();

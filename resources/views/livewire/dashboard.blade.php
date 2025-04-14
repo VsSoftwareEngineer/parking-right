@@ -39,7 +39,7 @@
 </style>
 
 <div class="text-center" style="padding-top: 7%;">
-    <h2>Selamat Datang ke <b>Sistem Pengurusan Lalu Lintas CityCarPark (CCP)</b></h2>
+    <h2 class="px-4">Selamat Datang ke <b>Sistem Pengurusan Lalu Lintas CityCarPark (CCP)</b></h2>
 
     <div class="card-container">
         <div class="card">
@@ -66,4 +66,6 @@
             </div>
         </div>
     </div>
+
+    <br>
 </div>

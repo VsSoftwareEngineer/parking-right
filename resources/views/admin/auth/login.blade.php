@@ -61,7 +61,10 @@
 
         <!-- Footer -->
         <footer>
-            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP). Develop by <b><em>Nafiz Mansor</em></b></p>
+            <p>&copy; {{ Date::now()->format('Y') }} - Sistem Pengurusan Parkir CityCarPark (CCP). Develop by <a
+                    style="text-decoration: none; color: white;" href="http://www.linkedin.com/in/muhammad-nafiz-mansor"
+                    target="_blank" rel="noopener noreferrer"><b><em>Nafiz
+                            Mansor</em></b></a></p>
         </footer>
     </div>
 

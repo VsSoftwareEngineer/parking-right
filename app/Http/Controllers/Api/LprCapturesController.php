@@ -117,25 +117,24 @@ class LprCapturesController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of captures
         $validate = $request->validate([
-            'captures' => 'required|array',
-            'captures.*.captureId' => 'required|unique:lpr_captures,captureId',
-            'captures.*.direction' => 'required|in:Entry,Exit,Unknown',
-            'captures.*.active' => 'required|boolean',
-            'captures.*.entryMachineId' => 'nullable|string',
-            'captures.*.entryTime' => 'nullable|date',
-            'captures.*.entryCameraName' => 'nullable|string',
-            'captures.*.exitMachineId' => 'nullable|string',
-            'captures.*.exitTime' => 'nullable|date',
-            'captures.*.exitCameraName' => 'nullable|string',
-            'captures.*.tariffType' => 'nullable|string',
-            'captures.*.customData' => 'nullable|string',
+            '*.captureId' => 'required|unique:lpr_captures,captureId',
+            '*.direction' => 'required|in:Entry,Exit,Unknown',
+            '*.active' => 'required|boolean',
+            '*.entryMachineId' => 'nullable|string',
+            '*.entryTime' => 'nullable|date',
+            '*.entryCameraName' => 'nullable|string',
+            '*.exitMachineId' => 'nullable|string',
+            '*.exitTime' => 'nullable|date',
+            '*.exitCameraName' => 'nullable|string',
+            '*.tariffType' => 'nullable|string',
+            '*.customData' => 'nullable|string',
         ]);
 
         $createdCaptures = [];
 
-        foreach ($validate['captures'] as $captureData) {
+        foreach ($validate as $captureData) {
             // Convert date fields to MySQL DATETIME format
             foreach (['entryTime', 'exitTime'] as $dateField) {
                 if (!empty($captureData[$dateField])) {
@@ -155,10 +154,7 @@ class LprCapturesController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)

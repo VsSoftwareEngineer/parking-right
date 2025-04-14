@@ -17,10 +17,13 @@ class StatusController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -28,10 +31,13 @@ class StatusController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -42,10 +48,13 @@ class StatusController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Fetch the list of parking rights
@@ -74,10 +83,13 @@ class StatusController extends Controller
         // Check for Authorization header
         $authorizationHeader = $request->header('Authorization');
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Basic ')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Authorization header missing or invalid. Please provide valid Basic Authentication credentials.',
+                ],
+                401,
+            );
         }
 
         // Extract and decode credentials from Basic Auth
@@ -85,10 +97,13 @@ class StatusController extends Controller
         $decodedCredentials = base64_decode($encodedCredentials);
 
         if (!$decodedCredentials || !str_contains($decodedCredentials, ':')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid Basic Authentication format. Use email:password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid Basic Authentication format. Use email:password.',
+                ],
+                401,
+            );
         }
 
         // Split into email and password
@@ -99,10 +114,13 @@ class StatusController extends Controller
 
         // Validate email and password
         if (!$user || !Hash::check($password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
+                ],
+                401,
+            );
         }
 
         // Accept empty request (Heartbeat/Ping)
@@ -110,19 +128,18 @@ class StatusController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of statuses
         $validate = $request->validate([
-            'statuses' => 'required|array',
-            'statuses.*.machineId' => 'required|string',
-            'statuses.*.status' => 'required|in:Inactive,OK,Warning,Error,Repair',
-            'statuses.*.time' => 'required|date',
-            'statuses.*.errorFlags' => 'nullable|integer',
-            'statuses.*.warningFlags' => 'nullable|integer',
+            '*.machineId' => 'required|string',
+            '*.status' => 'required|in:Inactive,OK,Warning,Error,Repair',
+            '*.time' => 'required|date',
+            '*.errorFlags' => 'nullable|integer',
+            '*.warningFlags' => 'nullable|integer',
         ]);
 
         $createdStatuses = [];
 
-        foreach ($validate['statuses'] as $statusData) {
+        foreach ($validate as $statusData) {
             $createdStatuses[] = Statuses::create($statusData);
         }
 

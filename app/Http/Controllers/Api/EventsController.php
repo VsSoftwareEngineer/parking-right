@@ -117,21 +117,20 @@ class EventsController extends Controller
             return response()->json(['message' => 'Heartbeat received'], 200);
         }
 
-        // Validate request
+        // Validate request directly as an array of events
         $validate = $request->validate([
-            'events' => 'required|array',
-            'events.*.machineId' => 'required|string',
-            'events.*.eventTime' => 'required|date',
-            'events.*.eventType' => 'required|string',
-            'events.*.eventLevel' => 'required|string',
-            'events.*.eventId' => 'required|numeric',
-            'events.*.eventName' => 'nullable|string',
-            'events.*.eventDetails' => 'nullable|string',
+            '*.machineId' => 'required|string',
+            '*.eventTime' => 'required|date',
+            '*.eventType' => 'required|string',
+            '*.eventLevel' => 'required|string',
+            '*.eventId' => 'required|numeric',
+            '*.eventName' => 'nullable|string',
+            '*.eventDetails' => 'nullable|string',
         ]);
 
         $createdEvents = [];
 
-        foreach ($validate['events'] as $eventData) {
+        foreach ($validate as $eventData) {
             // Convert eventTime to MySQL DATETIME format
             $eventData['eventTime'] = Carbon::parse($eventData['eventTime'])->format('Y-m-d H:i:s');
 
@@ -147,10 +146,7 @@ class EventsController extends Controller
         //     200,
         // );
 
-        return response()->json(
-            null,
-            200,
-        );
+        return response()->json(null, 200);
     }
 
     public function show($id, Request $request)
