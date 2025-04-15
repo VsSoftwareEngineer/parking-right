@@ -25,7 +25,9 @@ class TrafficManagement extends Model
         'area',
         'state',
         'terminal',
-        'transaction_no'
+        'transaction_no',
+        'created_at',
+        'updated_at',
     ];
 
     /**

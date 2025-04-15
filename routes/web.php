@@ -10,6 +10,7 @@ use App\Http\Controllers\PowerBiController;
 use App\Http\Controllers\TrafficManagementController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TrafficInfoController;
+use App\Http\Controllers\UploadFileController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -42,6 +43,8 @@ Route::middleware(['user_with_expiration'])->group(function () {
             Route::get('/archived-traffic-management', function () {
                 return (new TrafficManagementController())->archived();
             })->name('archived_traffic_management');
+
+            Route::post('/upload-traffic', [UploadFileController::class, 'import'])->name('traffic.upload');
 
 
             // Historical Events

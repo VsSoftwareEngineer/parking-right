@@ -42,60 +42,8 @@
             </div>
         </div> --}}
     </div>
-    {{-- <div class="row g-2 text-center" style="padding-left: 10%">
-        <div class="col-8 col-md-8">
-            @foreach ($searchFilters as $index => $searchFilter)
-            <div class="input-group mb-3">
-                <select class="form-select" wire:model="searchFilters.{{ $index }}.column"
-                    wire:change="updateOperations({{ $index }})">
-                    <option value="">Filter Column...</option>
-                    <option value="Plate">Plate</option>
-                    <option value="Start Date">Start Date</option>
-                    <option value="Start Time">Start Time</option>
-                    <option value="End Date">End Date</option>
-                    <option value="End Time">End Time</option>
-                    <option value="Paid">Paid (RM)</option>
-                    <option value="Creation Date">Creation Date</option>
-                    <option value="Creation Time">Creation Time</option>
-                    <option value="Zone">Zone</option>
-                    <option value="Terminal">Terminal</option>
-                    <option value="Transaction Number">Transaction Number</option>
-                    <option value="Server Call Date">Server Call Date</option>
-                    <option value="Server Call Time">Server Call Time</option>
-                </select>
 
-                <select class="form-select" wire:model="searchFilters.{{ $index }}.operation">
-                    <option value="">Choose...</option>
-                    @if (!empty($searchFilters[$index]['available_operations']))
-                    @foreach ($searchFilters[$index]['available_operations'] as $operation)
-                    <option value="{{ $operation['value'] }}">{{ $operation['label'] }}</option>
-                    @endforeach
-                    @endif
-                </select>
-
-                <input type="text" class="form-control" placeholder="Search..."
-                    wire:model="searchFilters.{{ $index }}.value">
-
-                @if (count($searchFilters) > 1)
-                <button type="button" class="btn btn-danger px-2" wire:click="removeSearch({{ $index }})">
-                    <i class="fa-solid fa-minus"></i>
-                </button>
-                @endif
-            </div>
-            @endforeach
-        </div>
-        <div class="col-sm-6 col-md-4">
-            <div class="input-group">
-                <button type="button" class="btn btn-warning px-2 py-2" wire:click="addSearch">
-                    <i class="fa-solid fa-plus"></i> Add Filter
-                </button>
-
-                <button class="btn btn-primary px-2" type="button" wire:click="executeSearch">
-                    <i class="fa-solid fa-magnifying-glass"></i> Search
-                </button>
-            </div>
-        </div>
-    </div> --}}
+    @include('traffic_management.components.upload')
 
     <!-- =======  Data-Table  = Start  ========================== -->
     {{-- <div class="container"> --}}

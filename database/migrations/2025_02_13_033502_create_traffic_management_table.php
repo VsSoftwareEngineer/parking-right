@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('start_time');
             $table->string('end_date');
             $table->string('end_time');
-            $table->string('paid_amount');
+            $table->string('paid_amount')->nullable();
             $table->string('creation_date');
             $table->string('creation_time');
             $table->string('zone');
