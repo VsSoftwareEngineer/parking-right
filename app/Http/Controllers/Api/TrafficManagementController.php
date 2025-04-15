@@ -122,7 +122,7 @@ class TrafficManagementController extends Controller
             'paid_amount' => $validate['paid_amount'],
             'creation_date' => $validate['creation_date'],
             'creation_time' => $validate['creation_time'],
-            'zone' => $zone,
+            'pbt' => $zone,
             'terminal' => $validate['terminal'],
             'transaction_no' => $validate['transaction_no'],
         ]);
