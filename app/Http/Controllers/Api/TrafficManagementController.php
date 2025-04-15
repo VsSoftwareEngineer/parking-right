@@ -95,6 +95,8 @@ class TrafficManagementController extends Controller
             'creation_date' => 'required|date_format:d-m-Y',
             'creation_time' => 'required|date_format:h:i:s A',
             'zone' => 'required|numeric|max:255',
+            'area' => 'nullable|string|max:255',
+            'state' => 'nullable|string|max:255',
             'terminal' => 'required|string|max:255',
             'transaction_no' => 'required|string|max:255',
         ]);
@@ -123,6 +125,8 @@ class TrafficManagementController extends Controller
             'creation_date' => $validate['creation_date'],
             'creation_time' => $validate['creation_time'],
             'pbt' => $zone,
+            'area' => $validate['area'],
+            'state' => $validate['state'],
             'terminal' => $validate['terminal'],
             'transaction_no' => $validate['transaction_no'],
         ]);
