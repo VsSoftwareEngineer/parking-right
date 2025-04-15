@@ -36,6 +36,16 @@ class TrafficImport implements ToModel, WithHeadingRow
         $endDate = Carbon::createFromFormat('Y-m-d', $row['end_date'])->format('d-m-Y');
         $creationDate = Carbon::createFromFormat('Y-m-d', $row['creation_date'])->format('d-m-Y');
 
+        if ($row['zone'] == 'KUANTAN') {
+            $zone = $row['zone'] . ' - PBT Kuantan';
+        } elseif ($row['zone'] == 'MACHANG') {
+            $zone = $row['zone'] . ' - PBT Machang';
+        } elseif ($row['zone'] == 'KUALA TERENGGANU') {
+            $zone = $row['zone'] . ' - PBT Kuala Terengganu';
+        } else {
+            $zone = $row['zone'];
+        }
+
         return new TrafficManagement([
             'parking_id'       => $parkingId,
             'plate_number'     => $row['plate'],
@@ -46,7 +56,7 @@ class TrafficImport implements ToModel, WithHeadingRow
             'paid_amount'      => $row['paid'],
             'creation_date'    => $creationDate,
             'creation_time'    => $row['creation_time'],
-            'pbt'              => $row['zone'] == 'KUANTAN' ? $row['zone'] . ' - PBT Kuantan' : $row['zone'],
+            'pbt'              => $zone,
             'area'             => 'No Area',
             'state'            => 'No State',
             'terminal'         => $row['terminal'],
