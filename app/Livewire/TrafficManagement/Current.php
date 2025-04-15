@@ -264,7 +264,7 @@ class Current extends Component
 
         // Step 2: Filter out records that already exist in the database
         $newData = array_filter($this->datasApp, function ($data) use ($existingParkingIds) {
-            return !in_array((string)$data['parking_id'], $existingParkingIds); // Ensure type match for IDs
+            return !in_array((string)$data['parking_id'], $existingParkingIds); // Ensure type match
         });
 
         // Step 3: Insert new records with timestamps if there are any
@@ -276,30 +276,46 @@ class Current extends Component
                 return $data;
             }, $newData);
 
-            // Insert the filtered data into the database
             TrafficManagement::insert($newDataWithTimestamps);
 
-            // Count newly inserted records
             $this->parkingCountToday = count($newDataWithTimestamps);
         } else {
             $this->parkingCountToday = 0;
         }
 
-        // Step 4: Refresh the dataset with distinct records from the database
+        // Step 4: Refresh the dataset from the database
         $this->datas = TrafficManagement::distinct()
             ->whereDate(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), Carbon::today())
             ->orderBy(DB::raw("STR_TO_DATE(creation_date, '%d-%m-%Y')"), 'desc')
             ->get();
 
-        // Step 5: Calculate parkingCount based on today's date and time
+        // Step 5: Calculate parkingCountToday using safe Carbon parsing
         $currentDateTime = now();
         $this->parkingCountToday = $this->datas->filter(function ($data) use ($currentDateTime) {
-            $startDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->start_date . ' ' . $data->start_time);
-            $endDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->end_date . ' ' . $data->end_time);
+            // Skip if any value is missing
+            if (empty($data->start_date) || empty($data->start_time) || empty($data->end_date) || empty($data->end_time)) {
+                return false;
+            }
+
+            try {
+                $startDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->start_date . ' ' . $data->start_time);
+                $endDateTime = Carbon::createFromFormat('d-m-Y h:i:s A', $data->end_date . ' ' . $data->end_time);
+            } catch (\Exception $e) {
+                // Optional: Log problematic entries for debugging
+                logger()->error('Carbon parse failed', [
+                    'start_date' => $data->start_date,
+                    'start_time' => $data->start_time,
+                    'end_date' => $data->end_date,
+                    'end_time' => $data->end_time,
+                    'message' => $e->getMessage(),
+                ]);
+                return false;
+            }
 
             return $startDateTime <= $currentDateTime && $endDateTime >= $currentDateTime;
         })->count();
     }
+
 
     public function render()
     {

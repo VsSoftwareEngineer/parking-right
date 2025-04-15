@@ -10,6 +10,9 @@ class UploadFileController extends Controller
 {
     public function import(Request $request)
     {
+        ini_set('max_execution_time', 0); // 0 means no time limit
+        ini_set('memory_limit', '-1'); // Unlimited memory (optional for big files)
+
         $request->validate([
             'file' => 'required|mimes:csv,xlsx,xls|max:2048'
         ]);
