@@ -27,16 +27,6 @@ class TrafficImport implements ToModel, WithHeadingRow
      */
     public function model(array $row)
     {
-
-        // dd($row);
-        // Check if transaction number already exists
-        if (isset($row['transactionno']) && $this->existingTransactions->contains($row['transactionno'])) {
-            return null;
-        }
-
-        // Generate a unique parking_id
-        $parkingId = $this->generateUniqueParkingId();
-
         // Convert Excel serial date and time
         $remotecallDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['remotecalldate']);
         $remotecallTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['remotecalltime'] * 86400);
@@ -57,6 +47,33 @@ class TrafficImport implements ToModel, WithHeadingRow
             'KUALA TERENGGANU' => 'KUALA TERENGGANU - PBT Kuala Terengganu',
         ];
         $zone = $zoneMap[$row['name']] ?? $row['name'];
+
+        // Check if transaction number already exists
+        if (isset($row['transactionno'])) {
+            $existing = TrafficManagement::where('transaction_no', $row['transactionno'])->first();
+
+            if ($existing) {
+                $existing->update([
+                    'plate_number'     => $row['plate'],
+                    'start_date'       => $startDate,
+                    'start_time'       => $startTime,
+                    'end_date'         => $endDate,
+                    'end_time'         => $endTime,
+                    'paid_amount'      => $row['amount'] ?? $existing->paid_amount,
+                    'creation_date'    => $creationDate,
+                    'creation_time'    => $creationTime,
+                    'pbt'              => $zone,
+                    'terminal'         => $row['terminalno'],
+                    'updated_at'       => $createdAt,
+                ]);
+
+                // Skip insert, since we're updating
+                return null;
+            }
+        }
+
+        // Generate a unique parking_id
+        $parkingId = $this->generateUniqueParkingId();
 
         return new TrafficManagement([
             'parking_id'       => $parkingId,
