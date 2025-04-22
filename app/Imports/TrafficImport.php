@@ -27,6 +27,7 @@ class TrafficImport implements ToModel, WithHeadingRow
      */
     public function model(array $row)
     {
+
         // dd($row);
         // Check if transaction number already exists
         if (isset($row['transactionno']) && $this->existingTransactions->contains($row['transactionno'])) {
@@ -36,36 +37,37 @@ class TrafficImport implements ToModel, WithHeadingRow
         // Generate a unique parking_id
         $parkingId = $this->generateUniqueParkingId();
 
-        // Correct format for 24-hour time and dashes
-        $combinedDateTime = $row['remotecalldate'] . ' ' . $row['remotecalltime'];
-        $createdAt = Carbon::createFromFormat('Y-m-d H:i:s', $combinedDateTime)->format('Y-m-d H:i:s');
+        // Convert Excel serial date and time
+        $remotecallDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['remotecalldate']);
+        $remotecallTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['remotecalltime'] * 86400);
+        $createdAt = $remotecallDate->copy()->setTimeFrom($remotecallTime)->format('Y-m-d H:i:s');
 
-        // Correct format for your dates
-        $startDate = Carbon::createFromFormat('Y-m-d', $row['startdate'])->format('d-m-Y');
-        $endDate = Carbon::createFromFormat('Y-m-d', $row['enddate'])->format('d-m-Y');
-        $creationDate = Carbon::createFromFormat('Y-m-d', $row['creationdate'])->format('d-m-Y');
+        $startDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['startdate'])->format('d-m-Y');
+        $endDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['enddate'])->format('d-m-Y');
+        $creationDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['creationdate'])->format('d-m-Y');
 
+        $startTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['starttime'] * 86400)->format('H:i:s');
+        $endTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['endtime'] * 86400)->format('H:i:s');
+        $creationTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['creationtime'] * 86400)->format('H:i:s');
 
-        if ($row['name'] == 'KUANTAN') {
-            $zone = $row['name'] . ' - PBT Kuantan';
-        } elseif ($row['name'] == 'MACHANG') {
-            $zone = $row['name'] . ' - PBT Machang';
-        } elseif ($row['name'] == 'KUALA TERENGGANU') {
-            $zone = $row['name'] . ' - PBT Kuala Terengganu';
-        } else {
-            $zone = $row['name'];
-        }
+        // Zone naming
+        $zoneMap = [
+            'KUANTAN' => 'KUANTAN - PBT Kuantan',
+            'MACHANG' => 'MACHANG - PBT Machang',
+            'KUALA TERENGGANU' => 'KUALA TERENGGANU - PBT Kuala Terengganu',
+        ];
+        $zone = $zoneMap[$row['name']] ?? $row['name'];
 
         return new TrafficManagement([
             'parking_id'       => $parkingId,
             'plate_number'     => $row['plate'],
             'start_date'       => $startDate,
-            'start_time'       => $row['starttime'],
+            'start_time'       => $startTime,
             'end_date'         => $endDate,
-            'end_time'         => $row['endtime'],
-            'paid_amount'      => $row['amount'],
+            'end_time'         => $endTime,
+            'paid_amount'      => $row['amount'] ?? 0,
             'creation_date'    => $creationDate,
-            'creation_time'    => $row['creationtime'],
+            'creation_time'    => $creationTime,
             'pbt'              => $zone,
             'area'             => 'No Area',
             'state'            => 'No State',
