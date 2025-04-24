@@ -22,24 +22,37 @@ class TrafficImport implements ToModel, WithHeadingRow
 
     /**
      * @param array $row
-     *
      * @return \Illuminate\Database\Eloquent\Model|null
      */
     public function model(array $row)
     {
-        // dd($row);
-        // Convert Excel serial date and time
-        $remotecallDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['remotecalldate']);
-        $remotecallTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['remotecalltime'] * 86400);
-        $createdAt = $remotecallDate->copy()->setTimeFrom($remotecallTime)->format('Y-m-d H:i:s');
+        // Convert Excel serial date and time safely
+        $remotecallDate = Carbon::createFromDate(1899, 12, 30)->addDays((float) ($row['remotecalldate'] ?? 0));
+        $remotecallTimeSeconds = is_numeric($row['remotecalltime']) ? $row['remotecalltime'] * 86400 : 0;
+        $remotecallTime = Carbon::createFromTime(0, 0, 0)->addSeconds($remotecallTimeSeconds);
 
-        $startDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['startdate'])->format('d-m-Y');
-        $endDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['enddate'])->format('d-m-Y');
-        $creationDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['creationdate'])->format('d-m-Y');
+        $createdAt = $remotecallDate->copy()->setTimeFrom($remotecallTime);
+        if ($createdAt->lt(Carbon::create(1970, 1, 1))) {
+            // Fallback to current time if the date is invalid
+            $createdAt = Carbon::now();
+        }
+        $createdAtFormatted = $createdAt->format('Y-m-d H:i:s');
 
-        $startTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['starttime'] * 86400)->format('H:i:s');
-        $endTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['endtime'] * 86400)->format('H:i:s');
-        $creationTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['creationtime'] * 86400)->format('H:i:s');
+        $startDate = Carbon::createFromDate(1899, 12, 30)->addDays((float) ($row['startdate'] ?? 0))->format('d-m-Y');
+        $endDate = Carbon::createFromDate(1899, 12, 30)->addDays((float) ($row['enddate'] ?? 0))->format('d-m-Y');
+        $creationDate = Carbon::createFromDate(1899, 12, 30)->addDays((float) ($row['creationdate'] ?? 0))->format('d-m-Y');
+
+        $startTime = Carbon::createFromTime(0, 0, 0)
+            ->addSeconds(is_numeric($row['starttime']) ? $row['starttime'] * 86400 : 0)
+            ->format('H:i:s');
+
+        $endTime = Carbon::createFromTime(0, 0, 0)
+            ->addSeconds(is_numeric($row['endtime']) ? $row['endtime'] * 86400 : 0)
+            ->format('H:i:s');
+
+        $creationTime = Carbon::createFromTime(0, 0, 0)
+            ->addSeconds(is_numeric($row['creationtime']) ? $row['creationtime'] * 86400 : 0)
+            ->format('H:i:s');
 
         // Zone naming
         $zoneMap = [
@@ -65,10 +78,10 @@ class TrafficImport implements ToModel, WithHeadingRow
                     'creation_time'    => $creationTime,
                     'pbt'              => $zone,
                     'terminal'         => $row['terminalno'],
-                    'updated_at'       => $createdAt,
+                    'updated_at'       => $createdAtFormatted,
                 ]);
 
-                // Skip insert, since we're updating
+                // Skip insert
                 return null;
             }
         }
@@ -91,8 +104,8 @@ class TrafficImport implements ToModel, WithHeadingRow
             'state'            => 'No State',
             'terminal'         => $row['terminalno'],
             'transaction_no'   => $row['transactionno'],
-            'created_at'       => $createdAt,
-            'updated_at'       => $createdAt,
+            'created_at'       => $createdAtFormatted,
+            'updated_at'       => $createdAtFormatted,
         ]);
     }
 
