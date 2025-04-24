@@ -205,6 +205,7 @@ class TrafficManagementController extends Controller
 
         $plateNumber = strtoupper($request->input('plate_number'));
         $today = Carbon::today()->startOfDay();
+        $now = Carbon::now(); // get full current datetime
 
         // Helper function: Parse date from multiple formats
         function parseDate($dateStr)
@@ -223,7 +224,7 @@ class TrafficManagementController extends Controller
         $all = TrafficManagement::where('plate_number', $plateNumber)->get();
 
         // Filter based on terminal type and date logic
-        $filtered = $all->filter(function ($row) use ($today) {
+        $filtered = $all->filter(function ($row) use ($today, $now) {
             $terminal = $row->terminal ?? '';
 
             $startDate = parseDate($row->start_date)?->startOfDay();
@@ -233,6 +234,13 @@ class TrafficManagementController extends Controller
             if (!$startDate || !$endDate || !$creationDate) {
                 Log::info('❌ Failed to parse one or more dates in row:', (array) $row);
                 return false;
+            }
+
+            // Combine end date and end time for precise expiry comparison
+            $endDateTime = Carbon::parse($row->end_date . ' ' . $row->end_time);
+
+            if ($endDateTime->isPast()) {
+                return false; // expired, don't show
             }
 
             if (stripos($terminal, 'PASS') !== false) {
