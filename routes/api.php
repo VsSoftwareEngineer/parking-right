@@ -23,6 +23,8 @@ Route::prefix('traffic-management')
             Route::get('/list',  'index');
             Route::post('/store',  'store');
             Route::post('/generate-token', 'generateToken');
+            Route::post('/verify-vehicle-en-yasin', 'verifyVehicleEnYasin');
+            Route::post('/verify-vehicle', 'verifyByPlateNumber');
         });
 
         Route::prefix('orikan')

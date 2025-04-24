@@ -27,6 +27,7 @@ class TrafficImport implements ToModel, WithHeadingRow
      */
     public function model(array $row)
     {
+        // dd($row);
         // Convert Excel serial date and time
         $remotecallDate = Carbon::createFromDate(1899, 12, 30)->addDays($row['remotecalldate']);
         $remotecallTime = Carbon::createFromTime(0, 0, 0)->addSeconds($row['remotecalltime'] * 86400);
