@@ -156,28 +156,6 @@ class TrafficManagementController extends Controller
         ]);
     }
 
-    public function verifyVehicleEnYasin(Request $request)
-    {
-        $plateNumber = $request->input('plate');
-
-        if (!$plateNumber) {
-            return response()->json(['error' => 'Plate number is required'], 400);
-        }
-
-        $response = Http::withoutVerifying()->get('https://mycouncil.citycarpark.my/parking/ctcp/services-listerner_mbk.php', [
-            'prpid' => '',
-            'action' => 'GetParkingRightByPlateVerify',
-            'filterid' => $plateNumber,
-        ]);
-
-
-        if ($response->successful()) {
-            return response()->json($response->json());
-        }
-
-        return response()->json(['error' => 'Failed to retrieve vehicle data'], $response->status());
-    }
-
     public function verifyByPlateNumber(Request $request)
     {
         // Check Authorization header
@@ -189,7 +167,6 @@ class TrafficManagementController extends Controller
             ], 401);
         }
 
-        // Extract token
         $token = substr($authorizationHeader, 7);
         if (!Cache::has($token)) {
             return response()->json([
@@ -198,18 +175,16 @@ class TrafficManagementController extends Controller
             ], 401);
         }
 
-        // Validate and get the plate number from the request
         $request->validate([
             'plate_number' => 'required|string',
         ]);
 
         $plateNumber = strtoupper($request->input('plate_number'));
         $today = Carbon::today()->startOfDay();
-        $now = Carbon::now(); // get full current datetime
+        $now = Carbon::now();
 
-        // Helper function: Parse date from multiple formats
-        function parseDate($dateStr)
-        {
+        // Helper function to parse date formats
+        $parseDate = function ($dateStr) {
             foreach (['d-m-Y', 'Y-m-d'] as $format) {
                 try {
                     return Carbon::createFromFormat($format, $dateStr);
@@ -218,29 +193,25 @@ class TrafficManagementController extends Controller
                 }
             }
             return null;
-        }
+        };
 
-        // Get all data for the plate number
+        // Query local database
         $all = TrafficManagement::where('plate_number', $plateNumber)->get();
 
-        // Filter based on terminal type and date logic
-        $filtered = $all->filter(function ($row) use ($today, $now) {
+        $filtered = $all->filter(function ($row) use ($today, $now, $parseDate) {
             $terminal = $row->terminal ?? '';
-
-            $startDate = parseDate($row->start_date)?->startOfDay();
-            $endDate = parseDate($row->end_date)?->endOfDay();
-            $creationDate = parseDate($row->creation_date)?->startOfDay();
+            $startDate = $parseDate($row->start_date)?->startOfDay();
+            $endDate = $parseDate($row->end_date)?->endOfDay();
+            $creationDate = $parseDate($row->creation_date)?->startOfDay();
 
             if (!$startDate || !$endDate || !$creationDate) {
                 Log::info('❌ Failed to parse one or more dates in row:', (array) $row);
                 return false;
             }
 
-            // Combine end date and end time for precise expiry comparison
             $endDateTime = Carbon::parse($row->end_date . ' ' . $row->end_time);
-
             if ($endDateTime->isPast()) {
-                return false; // expired, don't show
+                return false;
             }
 
             if (stripos($terminal, 'PASS') !== false) {
@@ -259,37 +230,67 @@ class TrafficManagementController extends Controller
             }
         });
 
-        // If no results found
-        if ($filtered->isEmpty()) {
+        if (!$filtered->isEmpty()) {
+            // If found in local DB, return local result
+            $data = $filtered->values()->map(function ($trafficManagement) {
+                return [
+                    'id' => $trafficManagement->id,
+                    'parking_id' => $trafficManagement->parking_id,
+                    'plate_number' => $trafficManagement->plate_number,
+                    'start_date' => $trafficManagement->start_date,
+                    'start_time' => $trafficManagement->start_time,
+                    'end_date' => $trafficManagement->end_date,
+                    'end_time' => $trafficManagement->end_time,
+                    'paid_amount' => $trafficManagement->paid_amount,
+                    'creation_date' => $trafficManagement->creation_date,
+                    'creation_time' => $trafficManagement->creation_time,
+                    'zone' => $trafficManagement->zone,
+                    'terminal' => $trafficManagement->terminal,
+                    'transaction_no' => $trafficManagement->transaction_no,
+                ];
+            });
+
             return response()->json([
-                'success' => false,
-                'message' => 'No matching parking data found.',
-            ], 404);
+                'success' => true,
+                'message' => 'Filtered Parking Data Retrieved from local database',
+                'data' => $data,
+            ]);
         }
 
-        // Map and return filtered results
-        $data = $filtered->values()->map(function ($trafficManagement) {
-            return [
-                'id' => $trafficManagement->id,
-                'parking_id' => $trafficManagement->parking_id,
-                'plate_number' => $trafficManagement->plate_number,
-                'start_date' => $trafficManagement->start_date,
-                'start_time' => $trafficManagement->start_time,
-                'end_date' => $trafficManagement->end_date,
-                'end_time' => $trafficManagement->end_time,
-                'paid_amount' => $trafficManagement->paid_amount,
-                'creation_date' => $trafficManagement->creation_date,
-                'creation_time' => $trafficManagement->creation_time,
-                'zone' => $trafficManagement->zone,
-                'terminal' => $trafficManagement->terminal,
-                'transaction_no' => $trafficManagement->transaction_no,
+        // If not found locally, call external API
+        try {
+            $body = [
+                'OfficerID' => '9999',
+                'DeviceID' => 'KN001',
+                'plate_number' => $plateNumber,
             ];
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Filtered Parking Data Retrieved',
-            'data' => $data,
-        ]);
+            $response = Http::post('http://220.158.208.216:3030/verify-vehicle', $body);
+
+            if ($response->successful()) {
+                $responseData = $response->json();
+
+                return response()->json([
+                    'data' => $responseData['externalResults']['altAPI'] ?? null,
+                ], 200);
+            } else {
+                Log::error('External API error', [
+                    'status' => $response->status(),
+                    'body' => $response->body(),
+                ]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to retrieve data from external API.',
+                ], $response->status());
+            }
+        } catch (\Exception $e) {
+            Log::error('External API exception', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while contacting external service.',
+            ], 500);
+        }
     }
 }
