@@ -4,7 +4,8 @@
         justify-content: center;
         gap: 20px;
         padding-top: 50px;
-        flex-wrap: wrap; /* Ensures responsiveness */
+        flex-wrap: wrap;
+        /* Ensures responsiveness */
     }
 
     .card {
@@ -23,7 +24,8 @@
 
     .card img {
         width: 100%;
-        height: 250px; /* Reduced height for better aspect ratio */
+        height: 250px;
+        /* Reduced height for better aspect ratio */
         object-fit: cover;
     }
 
@@ -46,7 +48,7 @@
             <img src="{{ asset('assets/images/ccp_app_promo.png') }}" alt="CityCarPark App">
             <div class="container-card">
                 <h6><b>CityCarPark APP</b></h6>
-                <a class="btn btn-outline-secondary btn-custom" href="https://portal-ccp.vista-summerose.com/" target="_blank">Buka</a>
+                <a class="btn btn-outline-secondary btn-custom" href="#" target="_blank">Buka</a>
             </div>
         </div>
 
@@ -62,7 +64,7 @@
             <img src="{{ asset('assets/images/call_center_image.jpg') }}" alt="Handheld Manager MBK">
             <div class="container-card">
                 <h6><b>Pengurusan CityCarPark (CCP)</b></h6>
-                <a class="btn btn-outline-secondary btn-custom" href="https://mbk-myenforcement.vista-summerose.com/" target="_blank">Buka</a>
+                <a class="btn btn-outline-secondary btn-custom" href="#" target="_blank">Buka</a>
             </div>
         </div>
     </div>

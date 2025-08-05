@@ -31,23 +31,6 @@
                             href="{{ route('auth.archived_traffic_management') }}">Archived</a>
                     </nav>
                 </div>
-                @if (Auth::user()->has_historical_event == 1)
-                <a href="{{ route('auth.historical_event.event_list') }}"
-                    class="nav-link {{ request()->routeIs('auth.historical_event.event_list') ? 'active' : '' }}">
-                    <div class="sb-nav-link-icon"><i class="fa-regular fa-calendar-days"></i></div>
-                    Historical Event
-                </a>
-                @endif
-                <a href="{{ route('auth.traffic_info') }}"
-                    class="nav-link {{ request()->routeIs('auth.traffic_info') ? 'active' : '' }}">
-                    <div class="sb-nav-link-icon"><i class="fa-solid fa-traffic-light"></i></div>
-                    Traffic Info
-                </a>
-                <a class="nav-link {{ request()->routeIs('auth.power_bi') ? 'active' : '' }}"
-                    href="{{ route('auth.power_bi') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                    Power BI
-                </a>
                 @endif
             </div>
         </div>

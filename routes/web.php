@@ -47,23 +47,6 @@ Route::middleware(['user_with_expiration'])->group(function () {
             Route::post('/upload-traffic', [UploadFileController::class, 'import'])->name('traffic.upload');
 
 
-            // Historical Events
-            Route::prefix('historical-events')
-                ->name('historical_event.')
-                ->group(function () {
-                    Route::get('/list', function () {
-                        return (new HistoricalEventController())->index();
-                    })->name('event_list');
-                    Route::get('/edit/{id}', [HistoricalEventController::class, 'edit'])->name('edit_event');
-                });
-
-            Route::get('/traffic-info', function () {
-                return (new TrafficInfoController())->index();
-            })->name('traffic_info');
-
-            Route::get('/power-bi', [PowerBiController::class, 'index'])->name('power_bi');
-
-
             Route::get('/logout-user', [UserDashboardController::class, 'logout'])->name('logout_user');
         });
 
